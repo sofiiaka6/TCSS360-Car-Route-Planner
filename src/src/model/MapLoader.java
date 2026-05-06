@@ -8,13 +8,13 @@ import java.util.*;
 public class MapLoader {
 
     // Load from the .osm file that is located in resources
-    public static void loadFromFile(MapGraph graph, String filename) throws Exception {
+    public static void loadFromFile(MapGraph theGraph, String theFilename) throws Exception {
         InputStream fileStream = MapLoader.class
                 .getClassLoader()
-                .getResourceAsStream(filename);
+                .getResourceAsStream(theFilename);
 
         if (fileStream == null) {
-            throw new FileNotFoundException("Could not find: " + filename);
+            throw new FileNotFoundException("Could not find: " + theFilename);
         }
 
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -45,7 +45,7 @@ public class MapLoader {
 //            }
 
             nodeMap.put(id, intersection);
-            graph.addIntersection(intersection);
+            theGraph.addIntersection(intersection);
         }
 
         // Second pass — build roads from ways
@@ -91,32 +91,32 @@ public class MapLoader {
                         endPoint.getX(),   endPoint.getY()
                 );
 
-                graph.addRoad(new Road(startPoint, endPoint, distanceInMiles, speedLimit));
+                theGraph.addRoad(new Road(startPoint, endPoint, distanceInMiles, speedLimit));
                 if (!isOneWay) {
                     // add reverse direction too for two-way roads
-                    graph.addRoad(new Road(endPoint, startPoint, distanceInMiles, speedLimit));
+                    theGraph.addRoad(new Road(endPoint, startPoint, distanceInMiles, speedLimit));
                 }
             }
         }
 
-        System.out.println("Loaded " + nodeMap.size() + " intersections from " + filename);
+        System.out.println("Loaded " + nodeMap.size() + " intersections from " + theFilename);
     }
 
     // Helper — get a tag value from an OpenSourceMap element
-    private static String getTag(Element el, String key) {
-        NodeList tags = el.getElementsByTagName("tag");
+    private static String getTag(Element theElement, String theKey) {
+        NodeList tags = theElement.getElementsByTagName("tag");
         for (int i = 0; i < tags.getLength(); i++) {
             Element tag = (Element) tags.item(i);
-            if (key.equals(tag.getAttribute("k"))) { // k is a key
+            if (theKey.equals(tag.getAttribute("k"))) { // k is a key
                 return tag.getAttribute("v"); // "v" is the value for that key
             }
         }
         return null;
     }
 
-    // Reasonable speed defaults by road type
-    private static int getDefaultSpeed(String highway) {
-        switch (highway) {
+    // Speed defaults by road type
+    private static int getDefaultSpeed(String theRoadType) {
+        switch (theRoadType) {
             case "highway":      return 65;
             case "primary":      return 45;
             case "secondary":    return 35;
@@ -127,32 +127,32 @@ public class MapLoader {
     }
 
     // Distance between two lat/lon points in miles
-    private static double calculateDistanceMiles(double startLatitude, double startLongitude,
-                                                 double endLatitude, double endLongitude) {
+    private static double calculateDistanceMiles(double theStartLatitude, double theStartLongitude,
+                                                 double theEndLatitude, double theEndLongitude) {
         final int EARTH_RADIUS_KM = 6371;
         final double KM_TO_MILES  = 0.621371;
 
-        double latDifference = Math.toRadians(endLatitude  - startLatitude);
-        double lonDifference = Math.toRadians(endLongitude - startLongitude);
+        double latDifference = Math.toRadians(theEndLatitude  - theStartLatitude);
+        double lonDifference = Math.toRadians(theEndLongitude - theStartLongitude);
 
         double a = Math.sin(latDifference / 2) * Math.sin(latDifference / 2) +
-                Math.cos(Math.toRadians(startLatitude)) * Math.cos(Math.toRadians(endLatitude)) *
+                Math.cos(Math.toRadians(theStartLatitude)) * Math.cos(Math.toRadians(theEndLatitude)) *
                         Math.sin(lonDifference / 2) * Math.sin(lonDifference / 2);
 
         double distanceKm = EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return distanceKm * KM_TO_MILES;
     }
 
-    // Distance between two lat/lon points in km
-    private static double calculateDistanceKm(double lat1, double lon1,
-                                                 double lat2, double lon2) {
-        final int EARTH_RADIUS_KM = 6371;
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                Math.cos(Math.toRadians(lat1)) *
-                        Math.cos(Math.toRadians(lat2)) *
-                        Math.sin(dLon/2) * Math.sin(dLon/2);
-        return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-    }
+//    // Distance between two lat/lon points in km
+//    private static double calculateDistanceKm(double theLat1, double theLon1,
+//                                                 double theLat2, double theLon2) {
+//        final int EARTH_RADIUS_KM = 6371;
+//        double dLat = Math.toRadians(theLat2 - theLat1);
+//        double dLon = Math.toRadians(theLon2 - theLon1);
+//        double a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+//                Math.cos(Math.toRadians(theLat1)) *
+//                        Math.cos(Math.toRadians(theLat2)) *
+//                        Math.sin(dLon/2) * Math.sin(dLon/2);
+//        return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+//    }
 }
