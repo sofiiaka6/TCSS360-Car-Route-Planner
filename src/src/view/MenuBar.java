@@ -1,79 +1,66 @@
-package src.view;
+package view;
 
-import model.MapGraph;
 import javax.swing.*;
-import java.awt.*;
+
+public class MenuBar extends JMenuBar {
+
+    private JMenu myFile;
+    private JMenu myHelp;
+
+    private JMenuItem mySaveRoute;
 
 
-public class PlannerDashboard extends JFrame  {
+    private JMenuItem myLoadRoute;
+    private JMenuItem myAbout;
+    private JMenuItem myExit;
+    private JMenuItem myInstructions;
 
-    private MapPanel myMapPanel;
-    private MenuBar myMenuBar;
+    public MenuBar() {
 
-    public PlannerDashboard(MapGraph myGraph) {
-        setTitle("Self-Driving Car Route Planner and Safety Checker");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout());
+        myFile = new JMenu("File");
+        myHelp = new JMenu("Help");
 
-        myMenuBar = new MenuBar();
-        setJMenuBar(myMenuBar);
+        mySaveRoute = new JMenuItem("Save Route");
+        myLoadRoute = new JMenuItem("Load Route");
 
+        myAbout = new JMenuItem("About");
+        myExit = new JMenuItem("Exit");
+        myInstructions = new JMenuItem("Instructions");
 
-        myMapPanel = new MapPanel();
-        add(myMapPanel, BorderLayout.CENTER);
+        myFile.add(mySaveRoute);
+        myFile.add(myLoadRoute);
+        myHelp.add(myAbout);
+        myHelp.add(myExit);
+        myHelp.add(myInstructions);
 
-        JPanel sidePanel = new JPanel();
-        sidePanel.setPreferredSize(new Dimension(250,0));
-        sidePanel.add(new JLabel("Route Information / Safety Log"));
-        add(sidePanel, BorderLayout.EAST);
+        add(myFile);
+        add(myHelp);
 
-
-        // Keyboard shortcuts
-//        myMenuBar.getMySaveRoute().setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK));
-//        myMenuBar.getMyAbout().setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, KeyEvent.CTRL_DOWN_MASK));
-
-        setSize(1000, 700);
-        pack();
-        setLocationRelativeTo(null);
-        requestFocusInWindow();
         setVisible(true);
+
+
     }
 
-    public MapPanel getMapPanel() {
-        return  myMapPanel;
+
+    //getters
+
+    public JMenuItem getMySaveRoute() {
+        return mySaveRoute;
     }
 
-//    public void addSaveRouteListener(final ActionListener theListener) {
-//        myMenuBar.getMySaveRoute().addActionListener(theListener);
-//    }
-//
-//    public void addLoadRouteListener(final ActionListener theListener) {
-//        myMenuBar.getMyLoadRoute().addActionListener(theListener);
-//    }
-//
-//    public void addExitListener(final ActionListener theListener) {
-//        myMenuBar.getMyExit().addActionListener(theListener);
-//    }
-//
-//    public void addAboutListener(final ActionListener theListener) {
-//        myMenuBar.getMyAbout().addActionListener(theListener);
-//    }
-//
-//    public void addInstructionsListener(final ActionListener theListener) {
-//        myMenuBar.getMyInstructions().addActionListener(theListener);
-//    }
-//
-//    @Override // gets new values from the model -> getNewValue()
-//    public void propertyChange(final PropertyChangeEvent theEvent) {
-//
-//        switch (theEvent.getPropertyName()) {
-//            case "routeUpdated":
-//                (theEvent.getNewValue().toString());
-//                break;
-//        }
-//
-//    }
+    public JMenuItem getMyAbout() {
+        return myAbout;
+    }
+
+    public JMenuItem getMyLoadRoute() {
+        return myLoadRoute;
+    }
+
+    public JMenuItem getMyInstructions() {
+        return myInstructions;
+    }
+
+    public JMenuItem getMyExit() {
+        return myExit;
+    }
 }
-
-
-7890-
