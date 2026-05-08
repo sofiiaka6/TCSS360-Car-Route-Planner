@@ -4,6 +4,7 @@ import org.jxmapviewer.viewer.GeoPosition;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 
 public class PlannerDashboard extends JFrame  {
@@ -12,10 +13,8 @@ public class PlannerDashboard extends JFrame  {
     private model.RoutePlanner myRoutePlanner;
     private MapPanel myMapPanel;
     private MenuBar myMenuBar;
+    private ControlPanel myControlPanel;
     private SafetyPanel mySafetyPanel;
-
-    private JButton myPlanRouteButton;
-    private JButton mySimulateConditionsButton;
 
     public PlannerDashboard() {
 
@@ -25,16 +24,15 @@ public class PlannerDashboard extends JFrame  {
         final int width = myScreenSize.width;
         final int height = myScreenSize.height;
 
+        myControlPanel = new ControlPanel();
         myMenuBar = new MenuBar();
         setJMenuBar(myMenuBar);
 
         // Control Panel
         JPanel topControlPanel = new JPanel();
-        myPlanRouteButton = new JButton("Plan Route");
-        mySimulateConditionsButton = new JButton("Simulate Conditions");
 
-        topControlPanel.add(myPlanRouteButton);
-        topControlPanel.add(mySimulateConditionsButton);
+        topControlPanel.add(myControlPanel.getMyPlanRouteButton());
+        topControlPanel.add(myControlPanel.getMySimulateConditionsButton());
 
         // Main Panels
 
@@ -86,28 +84,38 @@ public class PlannerDashboard extends JFrame  {
         mySafetyPanel.updateLog(currentText);
     }
 
+    public void addSaveRouteListener(final ActionListener theListener) {
+        myMenuBar.getMySaveRoute().addActionListener(theListener);
+    }
+
+    public void addLoadRouteListener(final ActionListener theListener) {
+        myMenuBar.getMyLoadRoute().addActionListener(theListener);
+    }
+
+    public void addExitListener(final ActionListener theListener) {
+        myMenuBar.getMyExit().addActionListener(theListener);
+    }
+
+    public void addAboutListener(final ActionListener theListener) {
+        myMenuBar.getMyAbout().addActionListener(theListener);
+    }
+
+    public void addInstructionsListener(final ActionListener theListener) {
+        myMenuBar.getMyInstructions().addActionListener(theListener);
+    }
+
+    public void addPlanRouteListener(final ActionListener theListener) {
+        myControlPanel.getMyPlanRouteButton().addActionListener(theListener);
+    }
 
 
-//    public void addSaveRouteListener(final ActionListener theListener) {
-//        myMenuBar.getMySaveRoute().addActionListener(theListener);
-//    }
-//
-//    public void addLoadRouteListener(final ActionListener theListener) {
-//        myMenuBar.getMyLoadRoute().addActionListener(theListener);
-//    }
-//
-//    public void addExitListener(final ActionListener theListener) {
-//        myMenuBar.getMyExit().addActionListener(theListener);
-//    }
-//
-//    public void addAboutListener(final ActionListener theListener) {
-//        myMenuBar.getMyAbout().addActionListener(theListener);
-//    }
-//
-//    public void addInstructionsListener(final ActionListener theListener) {
-//        myMenuBar.getMyInstructions().addActionListener(theListener);
-//    }
-//
+    public void addSimulateConditionsListener(final ActionListener theListener) {
+        myControlPanel.getMySimulateConditionsButton().addActionListener(theListener);
+    }
+
+
+
+
 //    @Override // gets new values from the model -> getNewValue()
 //    public void propertyChange(final PropertyChangeEvent theEvent) {
 //
