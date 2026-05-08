@@ -1,42 +1,58 @@
-package src.view;
+package view;
 
-import model.MapGraph;
 import javax.swing.*;
 import java.awt.*;
 
 
 public class PlannerDashboard extends JFrame  {
 
+    final private Dimension myScreenSize = Toolkit.getDefaultToolkit().getScreenSize();
     private MapPanel myMapPanel;
     private MenuBar myMenuBar;
+    private SafetyPanel mySafetyPanel;
 
-    public PlannerDashboard(MapGraph myGraph) {
+    private JButton myPlanRouteButton;
+    private JButton mySimulateConditionsButton;
+
+    public PlannerDashboard() {
+
         setTitle("Self-Driving Car Route Planner and Safety Checker");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout());
+        setLocationRelativeTo(null);
+        final int width = myScreenSize.width;
+        final int height = myScreenSize.height;
 
         myMenuBar = new MenuBar();
         setJMenuBar(myMenuBar);
 
+        // Control Panel
+        JPanel topControlPanel = new JPanel();
+        myPlanRouteButton = new JButton("Plan Route");
+        mySimulateConditionsButton = new JButton("Simulate Conditions");
+
+        topControlPanel.add(myPlanRouteButton);
+        topControlPanel.add(mySimulateConditionsButton);
+
+        // Main Panels
 
         myMapPanel = new MapPanel();
+        mySafetyPanel = new SafetyPanel();
+
+        setLayout( new BorderLayout());
+
+        add(topControlPanel, BorderLayout.NORTH);
         add(myMapPanel, BorderLayout.CENTER);
-
-        JPanel sidePanel = new JPanel();
-        sidePanel.setPreferredSize(new Dimension(250,0));
-        sidePanel.add(new JLabel("Route Information / Safety Log"));
-        add(sidePanel, BorderLayout.EAST);
-
+        add(mySafetyPanel, BorderLayout.SOUTH);
 
         // Keyboard shortcuts
 //        myMenuBar.getMySaveRoute().setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK));
 //        myMenuBar.getMyAbout().setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, KeyEvent.CTRL_DOWN_MASK));
 
-        setSize(1000, 700);
-        pack();
+        setSize(width, height);
         setLocationRelativeTo(null);
         requestFocusInWindow();
         setVisible(true);
+        setResizable(false);
     }
 
     public MapPanel getMapPanel() {
