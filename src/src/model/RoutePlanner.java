@@ -9,6 +9,11 @@ public class RoutePlanner {
     private PointList myPoint;
 
 
+    //algorithm will consider:
+    //-risk factor (Environment and TurnSharpness)
+    //-number of blocked roads
+    //-distance
+    //-time
 
 
     public RoutePlanner(double myDistance, String myTurnDescription, PointList myPoint) {

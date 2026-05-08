@@ -8,13 +8,13 @@ public enum Environment {
     SNOW(6), //RF 6
     ICY(10); //RF 10
 
-    private final int myRiskFactor;
+    private final double myRiskFactor;
 
-    Environment(int myRiskFactor) {
+    Environment(double myRiskFactor) {
         this.myRiskFactor = myRiskFactor;
     }
 
-    public int getRiskFactor() {
+    public double getRiskFactor() {
         return myRiskFactor;
     }
 }

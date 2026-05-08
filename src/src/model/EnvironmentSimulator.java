@@ -50,9 +50,7 @@ public class EnvironmentSimulator {
 
     public void resetConditions(final List<Environment> theConditions) {
 
-        for (int i = 0; i < theConditions.size(); i++) {
-            myActiveConditions.clear();
-        }
+        myActiveConditions.clear();
     }
 
     public void simulateScenario(final List<Environment> theConditions) {
