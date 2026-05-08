@@ -1,4 +1,4 @@
-package src.view;
+package view;
 
 import model.MapGraph;
 import javax.swing.*;

@@ -2,77 +2,73 @@ package model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class EnvironmentSimulator {
 
-    private MapGraph myGraph;
     private List<Environment> myActiveConditions;
-    private Road myRoad;
-    private Intersection myIntersection;
 
     //+ EnvironmentSimulator(graph: MapGraph): void
-    public EnvironmentSimulator(MapGraph theGraph) {
+    public EnvironmentSimulator(final MapGraph theGraph) {
 
         myActiveConditions = new ArrayList<Environment>();
 
     }
 
-    //todo tie in risk factor
-    public void applyWeatherRoad(Environment theCondition, Road theRoad) {
-        //theRoad.theCondition = theCondition;
+    public void applyWeatherRoad(final Environment theCondition, final Road theRoad) {
+
+        Objects.requireNonNull(theCondition, "Environment condition cannot be null");
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+
+        theRoad.setCondition(theCondition);
     }
 
-    public void applyWeatherIntersection(Environment theCondition, Intersection theIntersection) {
-        //theIntersection.theCondition = theCondition;
-    }
+    public void applyTrafficRoad(final Road theRoad, final double theDensity) {
 
-    public void applyTrafficRoad(Road theRoad, double theDensity) {
-        //theRoad.theTraffic = theDensity;
-    }
+        Objects.requireNonNull(theRoad, "Road cannot be null");
 
-    public void applyTrafficIntersection(Intersection theIntersection, double theDensity) {
-        //theRoad.theTraffic = theDensity;
-    }
-
-    //might not need these
-//    public void applyObstacleRoad(Road theRoad) {
-//
-//    }
-//
-//    public void applyObstacleIntersection(Intersection theIntersection) {
-//
-//    }
-
-    public void blockRoad(Road theRoad) {
-        //theRoad.isBlocked(true);
-    }
-
-    public void blockIntersection(Intersection theIntersection) {
-        //theIntersection.isBlocked(true);
-    }
-
-    public void resetConditions(List<Environment> theConditions) {
-
+        //check for valid input
+        if (theDensity <= 0 || theDensity > 1) {
+            System.out.println("Density must be between 0.00 and 1.00.");
+        } else {
+            theRoad.setTrafficDensity(theDensity);
+        }
     }
 
 
-    public void simulateScenario(List<Environment> theConditions) {
+    public void blockRoad(final Road theRoad) {
 
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+        theRoad.setBlocked(true);
     }
 
-    public String getCondition(Road theRoad) {
-        return "";//theRoad.getCondition();
+    public void blockIntersection(final Intersection theIntersection) {
+
+        Objects.requireNonNull(theIntersection, "Intersection cannot be null");
+        theIntersection.setBlocked(true);
     }
 
-    public String getCondition(Intersection theIntersection) {
-        return "";//theIntersection.getCondition();
+    public void resetConditions(final List<Environment> theConditions) {
+
+        for (int i = 0; i < theConditions.size(); i++) {
+            myActiveConditions.clear();
+        }
     }
 
-    public double getRiskFactorRoad(Road theRoad) {
-        return 0;//theRoad.getRiskFactor();
+    public void simulateScenario(final List<Environment> theConditions) {
+        //todo: what is this method supposed to do?
     }
 
-    public double getRiskFactorIntersection(Intersection theIntersection) {
-        return 0;//theIntersection.getRiskFactor();
+    public Environment getRoadCondition(final Road theRoad) {
+
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+        return theRoad.getCondition();
     }
+
+    public double getRiskFactorRoad(final Road theRoad) {
+
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+        return theRoad.getCombinedRiskFactor();
+    }
+
 }
