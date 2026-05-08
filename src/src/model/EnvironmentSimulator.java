@@ -1,4 +1,74 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 public class EnvironmentSimulator {
+
+    private List<Environment> myActiveConditions;
+
+    //+ EnvironmentSimulator(graph: MapGraph): void
+    public EnvironmentSimulator(final MapGraph theGraph) {
+
+        myActiveConditions = new ArrayList<Environment>();
+
+    }
+
+    public void applyWeatherRoad(final Environment theCondition, final Road theRoad) {
+
+        Objects.requireNonNull(theCondition, "Environment condition cannot be null");
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+
+        theRoad.setCondition(theCondition);
+    }
+
+    public void applyTrafficRoad(final Road theRoad, final double theDensity) {
+
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+
+        //check for valid input
+        if (theDensity <= 0 || theDensity > 1) {
+            System.out.println("Density must be between 0.00 and 1.00.");
+        } else {
+            theRoad.setTrafficDensity(theDensity);
+        }
+    }
+
+
+    public void blockRoad(final Road theRoad) {
+
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+        theRoad.setBlocked(true);
+    }
+
+    public void blockIntersection(final Intersection theIntersection) {
+
+        Objects.requireNonNull(theIntersection, "Intersection cannot be null");
+        theIntersection.setBlocked(true);
+    }
+
+    public void resetConditions(final List<Environment> theConditions) {
+
+        for (int i = 0; i < theConditions.size(); i++) {
+            myActiveConditions.clear();
+        }
+    }
+
+    public void simulateScenario(final List<Environment> theConditions) {
+        //todo: what is this method supposed to do?
+    }
+
+    public Environment getRoadCondition(final Road theRoad) {
+
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+        return theRoad.getCondition();
+    }
+
+    public double getRiskFactorRoad(final Road theRoad) {
+
+        Objects.requireNonNull(theRoad, "Road cannot be null");
+        return theRoad.getCombinedRiskFactor();
+    }
+
 }
