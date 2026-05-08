@@ -1,5 +1,7 @@
 package view;
 
+import org.jxmapviewer.viewer.GeoPosition;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -7,6 +9,7 @@ import java.awt.*;
 public class PlannerDashboard extends JFrame  {
 
     final private Dimension myScreenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    private model.RoutePlanner myRoutePlanner;
     private MapPanel myMapPanel;
     private MenuBar myMenuBar;
     private SafetyPanel mySafetyPanel;
@@ -35,10 +38,11 @@ public class PlannerDashboard extends JFrame  {
 
         // Main Panels
 
-        myMapPanel = new MapPanel();
+        myRoutePlanner = new model.RoutePlanner();
+        myMapPanel = new MapPanel(this);
         mySafetyPanel = new SafetyPanel();
 
-        setLayout( new BorderLayout());
+        setLayout(new BorderLayout());
 
         add(topControlPanel, BorderLayout.NORTH);
         add(myMapPanel, BorderLayout.CENTER);
@@ -53,11 +57,36 @@ public class PlannerDashboard extends JFrame  {
         requestFocusInWindow();
         setVisible(true);
         setResizable(false);
-    }
 
+    }
     public MapPanel getMapPanel() {
         return  myMapPanel;
     }
+
+
+    public void mapClicked(GeoPosition theLocation) {
+
+        myRoutePlanner.addPoint(theLocation);
+
+        String currentText = "";
+
+
+        if (myRoutePlanner.getMyStartPoint() != null) {
+
+            currentText += "Start Position:\n";
+            currentText += myRoutePlanner.getMyStartPoint().getLatitude() + "\n\n";
+        }
+
+        if (myRoutePlanner.getMyEndPoint() != null) {
+
+            currentText += "End Position:\n";
+            currentText += myRoutePlanner.getMyEndPoint().getLongitude();
+        }
+
+        mySafetyPanel.updateLog(currentText);
+    }
+
+
 
 //    public void addSaveRouteListener(final ActionListener theListener) {
 //        myMenuBar.getMySaveRoute().addActionListener(theListener);

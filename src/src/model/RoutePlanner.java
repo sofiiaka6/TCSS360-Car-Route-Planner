@@ -1,45 +1,43 @@
 package model;
 
+import org.jxmapviewer.viewer.GeoPosition;
+
 // CONNECT TO ROUTEPAINTER
 //USES ALGORITHM
 public class RoutePlanner {
+    private GeoPosition myStartPoint;
+    private GeoPosition myEndPoint;
 
-//
-//    private double myDistance;
-//    private String myTurnDescription;
-//    private PointList myPoint;
-//
-//
-//
-//
-//    public RoutePlanner(double myDistance, String myTurnDescription, PointList myPoint) {
-//        this.myDistance = myDistance;
-//        this.myTurnDescription = myTurnDescription;
-//        this.myPoint = myPoint;
-//    }
-//
-//    public PointList getMyPoint() {
-//        return myPoint;
-//    }
-//
-//
-//    public void setMyPoint(PointList myPoint) {
-//        this.myPoint = myPoint;
-//    }
-//
-//    public String getMyTurnDescription() {
-//        return myTurnDescription;
-//    }
-//
-//    public void setMyTurnDescription(String myTurnDescription) {
-//        this.myTurnDescription = myTurnDescription;
-//    }
-//
-//    public double getMyDistance() {
-//        return myDistance;
-//    }
-//
-//    public void setMyDistance(double myDistance) {
-//        this.myDistance = myDistance;
-//    }
+
+    public void addPoint(GeoPosition thePoint) {
+
+        if (myStartPoint == null) {
+            myStartPoint = thePoint;
+        } else if (myEndPoint == null) {
+            myEndPoint = thePoint;
+        } else {
+            myStartPoint = thePoint;
+            myEndPoint = null;
+
+        }
+    }
+
+    public GeoPosition getMyStartPoint() {
+        return myStartPoint;
+    }
+
+    public GeoPosition getMyEndPoint() {
+        return myEndPoint;
+    }
+
+    public boolean routeSelected() {
+        return myStartPoint != null && myEndPoint != null;
+    }
+
+    public void calculateRoute() {
+        System.out.println("Calculating route...");
+
+        //algorithm
+    }
+
 }

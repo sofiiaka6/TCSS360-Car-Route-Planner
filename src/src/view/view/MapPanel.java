@@ -1,4 +1,5 @@
 package view;
+
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.input.ZoomMouseWheelListenerCenter;
@@ -16,24 +17,27 @@ import java.util.Set;
 
 public class MapPanel extends JPanel {
 
+    private PlannerDashboard myPlannerDashboard;
     private JXMapViewer myMapViewer;
     private RoutePainter myRoutePainter;
 
 
-    public MapPanel() {
+    public MapPanel(PlannerDashboard thePlannerDashboard) {
 
+        myPlannerDashboard = thePlannerDashboard;
         setLayout(new BorderLayout());
         myMapViewer = new JXMapViewer();
 
 
         // OpenStreetMap tiles
         TileFactoryInfo info = new OSMTileFactoryInfo(
-                "OpenStreetMap" ,
+                "OpenStreetMap",
                 "https://tile.openstreetmap.org"
         );
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         myMapViewer.setTileFactory(tileFactory);
-        //copy coordinates from openstreetmap
+        //copy coordinates from openstreetmap City:Tacoma
+        // need to change it so that we can load from a database instead
         GeoPosition geoCity = new GeoPosition(47.24947, -122.45750);
         myMapViewer.setAddressLocation(geoCity);
 
@@ -44,28 +48,41 @@ public class MapPanel extends JPanel {
         add(myMapViewer, BorderLayout.CENTER);
 
 
-        //  mouse interactions
+        //route painter
+        myRoutePainter = new RoutePainter();
+        //  myMapViewer.setOverlayPainter(myRoutePainter);
+
+
+        myMapViewer.addMouseListener(new MouseAdapter() {
+
+            public void mouseClicked(MouseEvent theEvent) {
+                Rectangle bounds = myMapViewer.getViewportBounds();
+
+                int x = bounds.x + theEvent.getX();
+                int y = bounds.y + theEvent.getY();
+
+                Point point = new Point(x, y);
+
+                GeoPosition clickedPosition = myMapViewer.getTileFactory().pixelToGeo(point, myMapViewer.getZoom());
+                myPlannerDashboard.mapClicked(clickedPosition);
+            }
+        });
+    ;}
+        public JXMapViewer getMapViewer() {
+            return myMapViewer;
+        }
+
+        public RoutePainter getRoutePainter() {
+            return myRoutePainter;
+        }
+    }
+
+
 
 //removed dragging the mouse and moving to a different part of the map for simplicity
 //        MouseInputListener mouse =  new PanMouseInputListener(myMapViewer);
 //        myMapViewer.addMouseListener(mouse);
 //        //drag the mouse so we move around the map
 //        myMapViewer.addMouseMotionListener(mouse);
-        //removes zooming in on the map
- //       myMapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(myMapViewer));
-
-        //route painter
-        myRoutePainter = new RoutePainter();
-      //  myMapViewer.setOverlayPainter(myRoutePainter);
-
-
-    }
-        public JXMapViewer getMapViewer() {
-            return myMapViewer;
-        }
-
-        public RoutePainter getRoutePainter() {
-        return myRoutePainter;
-        }
-
-    }
+//removes zooming in on the map
+//       myMapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(myMapViewer));
