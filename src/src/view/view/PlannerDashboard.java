@@ -84,6 +84,15 @@ public class PlannerDashboard extends JFrame  {
         mySafetyPanel.updateLog(currentText);
     }
 
+    public void updateSafetyLog(final String theText) {
+        mySafetyPanel.updateLog(theText);
+    }
+
+    public void enabledPlanRoute(final boolean theEnabled) {
+        myControlPanel.getMyPlanRouteButton().setEnabled(theEnabled);
+    }
+
+    //Listeners
     public void addSaveRouteListener(final ActionListener theListener) {
         myMenuBar.getMySaveRoute().addActionListener(theListener);
     }
@@ -114,18 +123,6 @@ public class PlannerDashboard extends JFrame  {
     }
 
 
-
-
-//    @Override // gets new values from the model -> getNewValue()
-//    public void propertyChange(final PropertyChangeEvent theEvent) {
-//
-//        switch (theEvent.getPropertyName()) {
-//            case "routeUpdated":
-//                (theEvent.getNewValue().toString());
-//                break;
-//        }
-//
-//    }
 }
 
 

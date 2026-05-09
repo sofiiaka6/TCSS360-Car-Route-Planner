@@ -2,14 +2,17 @@ package model;
 
 import org.jxmapviewer.viewer.GeoPosition;
 
+import java.beans.PropertyChangeSupport;
+
 // CONNECT TO ROUTEPAINTER
 //USES ALGORITHM
-public class RoutePlanner {
+public class RoutePlanner extends AbstractModel{
     private GeoPosition myStartPoint;
     private GeoPosition myEndPoint;
 
-
-    public void addPoint(GeoPosition thePoint) {
+    public void addPoint(final GeoPosition thePoint) {
+        GeoPosition oldStartPoint = myStartPoint;
+        GeoPosition oldEndPoint = myEndPoint;
 
         if (myStartPoint == null) {
             myStartPoint = thePoint;
@@ -18,8 +21,8 @@ public class RoutePlanner {
         } else {
             myStartPoint = thePoint;
             myEndPoint = null;
-
         }
+        myChanges.firePropertyChange("routeUpdated", null, null);
     }
 
     public GeoPosition getMyStartPoint() {
@@ -35,9 +38,14 @@ public class RoutePlanner {
     }
 
     public void calculateRoute() {
-        System.out.println("Calculating route...");
+        if (routeSelected()) {
+            System.out.println("Calculating route...");
+            final GeoPosition oldStartPoint = myStartPoint;
+            myChanges.firePropertyChange("routeStart", oldStartPoint, myStartPoint);
+            final GeoPosition oldEndPoint = myEndPoint;
+            myChanges.firePropertyChange("routeEnd", oldEndPoint, myEndPoint);
 
-        //algorithm
+            //algorithm
+        }
     }
-
 }

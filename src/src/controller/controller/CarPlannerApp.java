@@ -14,7 +14,9 @@ public class CarPlannerApp {
 //            graph.loadSimulatedMap();
 //        }
 
-        PlannerDashboard dashboard = new PlannerDashboard();
-        dashboard.setVisible(true);
+
+        PlannerDashboard myDashboard = new PlannerDashboard();
+      //  CarPlannerController myCarPlannerController = new CarPlannerController(//List models and view);
+        myDashboard.setVisible(true);
     }
 }

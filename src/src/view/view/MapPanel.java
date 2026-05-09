@@ -14,13 +14,15 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public class MapPanel extends JPanel {
 
     private PlannerDashboard myPlannerDashboard;
     private JXMapViewer myMapViewer;
     private RoutePainter myRoutePainter;
-
+    //takes an input and does something but returns nothing
+    private Consumer<GeoPosition> myMapClickListener;
 
     public MapPanel(PlannerDashboard thePlannerDashboard) {
 
@@ -30,10 +32,9 @@ public class MapPanel extends JPanel {
 
 
         // OpenStreetMap tiles
-        TileFactoryInfo info = new OSMTileFactoryInfo(
-                "OpenStreetMap",
-                "https://tile.openstreetmap.org"
-        );
+        TileFactoryInfo info = new OSMTileFactoryInfo("OpenStreetMap",
+                  "https://tile.openstreetmap.or");
+
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         myMapViewer.setTileFactory(tileFactory);
         //copy coordinates from openstreetmap City:Tacoma
@@ -42,7 +43,7 @@ public class MapPanel extends JPanel {
         myMapViewer.setAddressLocation(geoCity);
 
         //can adjust the map's zoom based on how big of an area we want to cover
-        myMapViewer.setZoom(5);
+        myMapViewer.setZoom(3);
 
         setLayout(new BorderLayout());
         add(myMapViewer, BorderLayout.CENTER);
@@ -56,26 +57,32 @@ public class MapPanel extends JPanel {
         myMapViewer.addMouseListener(new MouseAdapter() {
 
             public void mouseClicked(MouseEvent theEvent) {
-                Rectangle bounds = myMapViewer.getViewportBounds();
+                GeoPosition clickedPosition =
+                        myMapViewer.convertPointToGeoPosition(theEvent.getPoint());
 
-                int x = bounds.x + theEvent.getX();
-                int y = bounds.y + theEvent.getY();
+                System.out.println("Click" + theEvent.getPoint());
+                System.out.println("Geo:" + clickedPosition);
 
-                Point point = new Point(x, y);
 
-                GeoPosition clickedPosition = myMapViewer.getTileFactory().pixelToGeo(point, myMapViewer.getZoom());
-                myPlannerDashboard.mapClicked(clickedPosition);
+                if(myMapClickListener != null) {
+                    myMapClickListener.accept(clickedPosition);
+                }
             }
         });
-    ;}
-        public JXMapViewer getMapViewer() {
-            return myMapViewer;
-        }
-
-        public RoutePainter getRoutePainter() {
-            return myRoutePainter;
-        }
     }
+
+    public JXMapViewer getMapViewer() {
+        return myMapViewer;
+    }
+
+    public RoutePainter getRoutePainter() {
+        return myRoutePainter;
+    }
+
+    public void setMyMapClickListener(final Consumer<GeoPosition> theListener) {
+        this.myMapClickListener = theListener;
+    }
+}
 
 
 
