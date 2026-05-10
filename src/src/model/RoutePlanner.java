@@ -3,47 +3,57 @@ import com.graphhopper.util.PointList;
 
 public class RoutePlanner {
 
+import org.jxmapviewer.viewer.GeoPosition;
 
-    private double myDistance;
-    private String myTurnDescription;
-    private PointList myPoint;
+import java.beans.PropertyChangeSupport;
 
+// CONNECT TO ROUTEPAINTER
+//USES ALGORITHM
+public class RoutePlanner extends AbstractModel{
+    private GeoPosition myStartPoint;
+    private GeoPosition myEndPoint;
 
     //algorithm will consider:
     //-risk factor (Environment and TurnSharpness)
     //-number of blocked roads
     //-distance
     //-time
+    public void addPoint(final GeoPosition thePoint) {
+        GeoPosition oldStartPoint = myStartPoint;
+        GeoPosition oldEndPoint = myEndPoint;
 
-
-    public RoutePlanner(double myDistance, String myTurnDescription, PointList myPoint) {
-        this.myDistance = myDistance;
-        this.myTurnDescription = myTurnDescription;
-        this.myPoint = myPoint;
+        if (myStartPoint == null) {
+            myStartPoint = thePoint;
+        } else if (myEndPoint == null) {
+            myEndPoint = thePoint;
+        } else {
+            myStartPoint = thePoint;
+            myEndPoint = null;
+        }
+        myChanges.firePropertyChange("routeUpdated", null, null);
     }
 
-    public PointList getMyPoint() {
-        return myPoint;
+    public GeoPosition getMyStartPoint() {
+        return myStartPoint;
     }
 
-
-    public void setMyPoint(PointList myPoint) {
-        this.myPoint = myPoint;
+    public GeoPosition getMyEndPoint() {
+        return myEndPoint;
     }
 
-    public String getMyTurnDescription() {
-        return myTurnDescription;
+    public boolean routeSelected() {
+        return myStartPoint != null && myEndPoint != null;
     }
 
-    public void setMyTurnDescription(String myTurnDescription) {
-        this.myTurnDescription = myTurnDescription;
-    }
+    public void calculateRoute() {
+        if (routeSelected()) {
+            System.out.println("Calculating route...");
+            final GeoPosition oldStartPoint = myStartPoint;
+            myChanges.firePropertyChange("routeStart", oldStartPoint, myStartPoint);
+            final GeoPosition oldEndPoint = myEndPoint;
+            myChanges.firePropertyChange("routeEnd", oldEndPoint, myEndPoint);
 
-    public double getMyDistance() {
-        return myDistance;
-    }
-
-    public void setMyDistance(double myDistance) {
-        this.myDistance = myDistance;
+            //algorithm
+        }
     }
 }

@@ -110,8 +110,6 @@ public class Road {
         return myDistanceInMiles / effectiveSpeed;
     }
 
-    //todo sharp turns?
-
     // Returns the total risk for this specific road segment,
     // combining weather risk and traffic density.
     public double getCombinedRiskFactor() {
