@@ -83,12 +83,10 @@ public class Road {
     public double getEffectiveSpeed() {
         double weatherReduction = 1.0 - myCondition.getRiskFactor();
         double trafficReduction = 1.0 - myTrafficDensity;
-        return mySpeedLimit * weatherReduction * trafficReduction;
+        return (int) mySpeedLimit * weatherReduction * trafficReduction;
     }
 
     // Calculates how long it takes to drive this road segment in hours.
-    // This is the edge weight that A* uses — lower time = more preferred road.
-    //
     // Returns Double.MAX_VALUE (essentially infinity) if the road is blocked
     // or if effective speed drops to zero, so A* never selects it.
     //

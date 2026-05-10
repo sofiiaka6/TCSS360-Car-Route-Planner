@@ -1,12 +1,11 @@
 package model;
 
 import org.jxmapviewer.viewer.GeoPosition;
-
 import java.beans.PropertyChangeSupport;
 
 // CONNECT TO ROUTEPAINTER
 //USES ALGORITHM
-public class RoutePlanner extends AbstractModel{
+public class RoutePlanner extends model.model.AbstractModel {
     private GeoPosition myStartPoint;
     private GeoPosition myEndPoint;
 
