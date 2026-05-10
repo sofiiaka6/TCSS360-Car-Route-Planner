@@ -38,7 +38,6 @@ public class MenuBar extends JMenuBar {
 
         setVisible(true);
 
-
     }
 
 
