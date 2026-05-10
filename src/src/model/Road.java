@@ -28,6 +28,15 @@ public class Road {
         return myEnd;
     }
 
+    //backtracking for A* algorithm
+    public Intersection getOtherEnd(Intersection thePrevIntersection) {
+        if (thePrevIntersection.equals(myStart)) {
+            return myEnd;
+        } else {
+            return myStart;
+        }
+    }
+
     public double getDistanceInMiles() {
         return myDistanceInMiles;
     }
@@ -107,8 +116,6 @@ public class Road {
         }
         return myDistanceInMiles / effectiveSpeed;
     }
-
-    //todo sharp turns?
 
     // Returns the total risk for this specific road segment,
     // combining weather risk and traffic density.
