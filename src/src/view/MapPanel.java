@@ -1,19 +1,13 @@
 package view;
 
 import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.input.PanMouseInputListener;
-import org.jxmapviewer.input.ZoomMouseWheelListenerCenter;
 import org.jxmapviewer.viewer.*;
 import org.jxmapviewer.OSMTileFactoryInfo;
 
 import javax.swing.*;
-import javax.swing.event.MouseInputAdapter;
-import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.function.Consumer;
 
 public class MapPanel extends JPanel {

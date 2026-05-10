@@ -6,50 +6,50 @@ import java.util.*;
 // NEEDS TO CONNECT TO MAPPANEL
 public class MapGraph {
 
-//    private List<Intersection> myIntersections;
-//    private List<Road> myRoads;
-//    private Map<Intersection, List<Road>> myAdjacencyList;
-//
-//    public MapGraph() {
-//        myIntersections = new ArrayList<>();
-//        myRoads = new ArrayList<>();
-//        myAdjacencyList = new HashMap<>();
-//    }
-//
-//    public void addIntersection(Intersection theIntersection) {
-//        myIntersections.add(theIntersection);
-//        myAdjacencyList.put(theIntersection, new ArrayList<>());
-//    }
-//
-//    public void addRoad(Road theRoad) {
-//        myRoads.add(theRoad);
-//        // add to adjacency list so we can look up neighbors
-//        myAdjacencyList
-//                .get(theRoad.getStart())
-//                .add(theRoad);
-//    }
-//
-//    // What RoutePlanner calls to get neighboring roads from an intersection
-//    public List<Road> getNeighbors(Intersection theIntersection) {
-//        return myAdjacencyList.getOrDefault(theIntersection, new ArrayList<>());
-//    }
-//
-//    public List<Intersection> getIntersections() {
-//        return myIntersections;
-//    }
-//
-//    public List<Road> getRoads() {
-//        return myRoads;
-//    }
-//
-//    // Called by EnvironmentSimulator to apply weather to all roads
-//    public void updateTraffic() {
-//        for (Road road : myRoads) {
-//            // EnvironmentSimulator should handle the actual logic
-//            // this just triggers a refresh
-//        }
-//    }
-//
+    private List<Intersection> myIntersections;
+    private List<Road> myRoads;
+    private Map<Intersection, List<Road>> myAdjacencyList;
+
+    public MapGraph() {
+        myIntersections = new ArrayList<>();
+        myRoads = new ArrayList<>();
+        myAdjacencyList = new HashMap<>();
+    }
+
+    public void addIntersection(Intersection theIntersection) {
+        myIntersections.add(theIntersection);
+        myAdjacencyList.put(theIntersection, new ArrayList<>());
+    }
+
+    public void addRoad(Road theRoad) {
+        myRoads.add(theRoad);
+        // add to adjacency list so we can look up neighbors
+        myAdjacencyList
+                .get(theRoad.getStart())
+                .add(theRoad);
+    }
+
+    // What RoutePlanner calls to get neighboring roads from an intersection
+    public List<Road> getNeighbors(Intersection theIntersection) {
+        return myAdjacencyList.getOrDefault(theIntersection, new ArrayList<>());
+    }
+
+    public List<Intersection> getIntersections() {
+        return myIntersections;
+    }
+
+    public List<Road> getRoads() {
+        return myRoads;
+    }
+
+    // Called by EnvironmentSimulator to apply weather to all roads
+    public void updateTraffic() {
+        for (Road road : myRoads) {
+            // EnvironmentSimulator should handle the actual logic
+            // this just triggers a refresh
+        }
+    }
+
 //    // Fallback hardcoded map if API is unavailable
 //    public void loadSimulatedMap() {
 //        Intersection a = new Intersection("1", 0.0, 0.0, "Main & 1st");

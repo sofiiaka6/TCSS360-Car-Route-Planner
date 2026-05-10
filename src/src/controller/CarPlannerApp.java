@@ -1,11 +1,12 @@
 package controller;
 
-import model.*;
+import model.MapGraph;
 import view.PlannerDashboard;
 
 public class CarPlannerApp {
     public static void main(String[] args) {
-//        MapGraph graph = new MapGraph();
+        MapGraph graph = new MapGraph();
+        PlannerDashboard myDashboard = new PlannerDashboard(graph);
 //
 //        try {
 //            MapLoader.loadFromFile(graph, "map.osm");
@@ -14,8 +15,6 @@ public class CarPlannerApp {
 //            graph.loadSimulatedMap();
 //        }
 
-
-        PlannerDashboard myDashboard = new PlannerDashboard();
       //  CarPlannerController myCarPlannerController = new CarPlannerController(//List models and view);
         myDashboard.setVisible(true);
     }

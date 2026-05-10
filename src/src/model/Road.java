@@ -28,6 +28,15 @@ public class Road {
         return myEnd;
     }
 
+    //backtracking for A* algorithm
+    public Intersection getOtherEnd(Intersection thePrevIntersection) {
+        if (thePrevIntersection.equals(myStart)) {
+            return myEnd;
+        } else {
+            return myStart;
+        }
+    }
+
     public double getDistanceInMiles() {
         return myDistanceInMiles;
     }
