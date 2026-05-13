@@ -16,7 +16,7 @@ public class PlannerDashboard extends JFrame  {
     private ControlPanel myControlPanel;
     private SafetyPanel mySafetyPanel;
 
-    public PlannerDashboard() {
+    public PlannerDashboard(model.MapGraph theGraph) {
 
         setTitle("Self-Driving Car Route Planner and Safety Checker");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -36,7 +36,6 @@ public class PlannerDashboard extends JFrame  {
 
         // Main Panels
 
-        myRoutePlanner = new model.RoutePlanner();
         myMapPanel = new MapPanel(this);
         mySafetyPanel = new SafetyPanel();
 
