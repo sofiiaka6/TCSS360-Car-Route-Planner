@@ -1,4 +1,4 @@
-package model;
+package view;
 
 import java.beans.PropertyChangeSupport;
 import java.sql.Connection;
@@ -38,7 +38,7 @@ public class DatabaseManager {
         //update routes table by adding new data
         //INSERT INTO routes VALUES (RouteRecord);
 
-        myChanges.firePropertyChange("saveRoute", , );
+      //  myChanges.firePropertyChange("saveRoute", , );
 
     }
 
@@ -46,7 +46,7 @@ public class DatabaseManager {
     public void loadAllRoutes() {
         //SELECT * FROM routes;
 
-        myChanges.firePropertyChange("loadRoute", , );
+     //   myChanges.firePropertyChange("loadRoute", , );
     }
 
     //+ getHazardsByRouteId(id: int): List

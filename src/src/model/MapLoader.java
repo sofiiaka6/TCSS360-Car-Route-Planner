@@ -1,4 +1,4 @@
-package model;
+package view;
 
 import org.w3c.dom.*;
 import javax.xml.parsers.*;
