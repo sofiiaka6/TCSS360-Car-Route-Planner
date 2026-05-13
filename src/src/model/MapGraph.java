@@ -2,8 +2,6 @@ package model;
 
 import java.util.*;
 
-
-// NEEDS TO CONNECT TO MAPPANEL
 public class MapGraph {
 
     private List<Intersection> myIntersections;
@@ -47,31 +45,32 @@ public class MapGraph {
         for (Road road : myRoads) {
             // EnvironmentSimulator should handle the actual logic
             // this just triggers a refresh
+
         }
     }
 
-//    // Fallback hardcoded map if API is unavailable
-//    public void loadSimulatedMap() {
-//        Intersection a = new Intersection("1", 0.0, 0.0, "Main & 1st");
-//        Intersection b = new Intersection("2", 0.1, 0.0, "Main & 2nd");
-//        Intersection c = new Intersection("3", 0.1, 0.1, "Oak & 2nd");
-//        Intersection d = new Intersection("4", 0.0, 0.1, "Oak & 1st");
-//        Intersection e = new Intersection("5", 0.2, 0.0, "Main & 3rd");
-//
-//        addIntersection(a);
-//        addIntersection(b);
-//        addIntersection(c);
-//        addIntersection(d);
-//        addIntersection(e);
-//
-//        // roads go both ways
-//        addRoad(new Road(a, b, 1.0, 30));
-//        addRoad(new Road(b, a, 1.0, 30));
-//        addRoad(new Road(b, c, 1.2, 25));
-//        addRoad(new Road(c, b, 1.2, 25));
-//        addRoad(new Road(c, d, 1.0, 25));
-//        addRoad(new Road(d, a, 1.0, 30));
-//        addRoad(new Road(b, e, 0.8, 40));
-//        addRoad(new Road(e, b, 0.8, 40));
-//    }
+    // Fallback hardcoded map if API is unavailable
+    public void loadSimulatedMap() {
+        Intersection a = new Intersection("1", 0.0, 0.0, "Main & 1st");
+        Intersection b = new Intersection("2", 0.1, 0.0, "Main & 2nd");
+        Intersection c = new Intersection("3", 0.1, 0.1, "Oak & 2nd");
+        Intersection d = new Intersection("4", 0.0, 0.1, "Oak & 1st");
+        Intersection e = new Intersection("5", 0.2, 0.0, "Main & 3rd");
+
+        addIntersection(a);
+        addIntersection(b);
+        addIntersection(c);
+        addIntersection(d);
+        addIntersection(e);
+
+        // roads go both ways
+        addRoad(new Road(a, b, 1.0, 30));
+        addRoad(new Road(b, a, 1.0, 30));
+        addRoad(new Road(b, c, 1.2, 25));
+        addRoad(new Road(c, b, 1.2, 25));
+        addRoad(new Road(c, d, 1.0, 25));
+        addRoad(new Road(d, a, 1.0, 30));
+        addRoad(new Road(b, e, 0.8, 40));
+        addRoad(new Road(e, b, 0.8, 40));
+    }
 }

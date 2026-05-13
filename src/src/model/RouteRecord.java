@@ -1,18 +1,20 @@
 package model;
 
+import java.util.List;
+
 public class RouteRecord {
 
     //each table will have this for the schema
     private int myID;
     private String myStartLabel;
     private String myEndLabel;
-    private String myDistance;
+    private double myDistance;
     private double myDuration;
-    private double myHazards;
+    private List<String> myHazards;
     private String myTimeStamp;
 
-    public RouteRecord(int theId, String theStartLabel, String theEndLabel, String theDistance, double theDuration,
-                       double theHazards, String theTimeStamp ) {
+    public RouteRecord(int theId, String theStartLabel, String theEndLabel, double theDistance, double theDuration,
+                       List<String> theHazards, String theTimeStamp ) {
         this.myID = theId;
         this.myStartLabel = theStartLabel;
         this.myEndLabel = theEndLabel;
@@ -46,11 +48,11 @@ public class RouteRecord {
         this.myEndLabel = theEndLabel;
     }
 
-    public String getMyDistance() {
+    public double getMyDistance() {
         return myDistance;
     }
 
-    public void setMyDistance(String theDistance) {
+    public void setMyDistance(double theDistance) {
         this.myDistance = theDistance;
     }
 
@@ -62,11 +64,11 @@ public class RouteRecord {
         this.myDuration = theDuration;
     }
 
-    public double getMyHazards() {
+    public List<String> getMyHazards() {
         return myHazards;
     }
 
-    public void setMyHazards(double theHazards) {
+    public void setMyHazards(List<String> theHazards) {
         this.myHazards = theHazards;
     }
 

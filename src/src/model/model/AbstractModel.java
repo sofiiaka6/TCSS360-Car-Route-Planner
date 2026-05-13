@@ -1,4 +1,4 @@
-package model;
+package model.model;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 

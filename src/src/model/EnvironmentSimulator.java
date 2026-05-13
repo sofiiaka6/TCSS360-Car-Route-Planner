@@ -48,8 +48,15 @@ public class EnvironmentSimulator {
         theIntersection.setBlocked(true);
     }
 
-    public void resetConditions(final List<Environment> theConditions) {
-
+    public void resetConditions(final MapGraph theGraph) {
+        for (Road road : theGraph.getRoads()) {
+            road.setCondition(Environment.CLEAR);
+            road.setTrafficDensity(0.0);
+            road.setBlocked(false);
+        }
+        for (Intersection intersection : theGraph.getIntersections()) {
+            intersection.setBlocked(false);
+        }
         myActiveConditions.clear();
     }
 
