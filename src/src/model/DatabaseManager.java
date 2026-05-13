@@ -1,5 +1,6 @@
 package model;
 
+import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -67,4 +68,9 @@ public class DatabaseManager {
     }
 
 
+    public static interface PropertyChangeEnabled {
+    void addPropertyChangeListener(PropertyChangeListener listener);
+
+    void removePropertyChangeListener(PropertyChangeListener listener);
+    }
 }
