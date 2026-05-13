@@ -49,6 +49,25 @@ public class MapGraph {
         }
     }
 
+    //for converting latitude and longitude to an intersection point
+    public Intersection getNearestIntersection(final double theLat, final double theLon) {
+
+        Intersection nearest = null;
+        double minDistance = Double.MAX_VALUE;
+
+        for (Intersection intersection : myIntersections) {
+            //difference in distance between geographic point and intersection
+            double distance = Math.abs(intersection.getX() - theLat)
+                    + Math.abs(intersection.getY() - theLon);
+            //found valid intersection
+            if (distance < minDistance) {
+                minDistance = distance;
+                nearest = intersection;
+            }
+        }
+        return nearest;
+    }
+
     // Fallback hardcoded map if API is unavailable
     public void loadSimulatedMap() {
         Intersection a = new Intersection("1", 0.0, 0.0, "Main & 1st");

@@ -5,10 +5,8 @@ import java.util.List;
 
 public class SafetyChecker {
 
-    // TODO: average RF of above 6 for the route >> recalculate?
     // Risk threshold — if average risk per road exceeds this, route is unsafe
     private static final double UNSAFE_RISK_THRESHOLD = 0.6;
-    // TODO: different kinds of turns, different risk factors? (might need to make another enum class)
 
 //    private List<Road> myPlannedRoute;
     private List<Road> myPlannedRoads;
@@ -24,10 +22,25 @@ public class SafetyChecker {
         // myPlannedRoute = new ArrayList<Road>();
     }
 
-    //algorithm?
     // Call this every time a new route is calculated
     public void analyzeRoute(final List<Road> theRoads, final List<Intersection> theIntersections) {
 
+        myPlannedRoads = theRoads;
+        myPlannedIntersections = theIntersections;
+
+        //clear previous hazards from a different route
+        myHazards.clear();
+
+        if (hasBlockedRoads()) {
+            myHazards.add("Route has blocked roads.");
+        }
+
+        if (hasBlockedIntersections()) {
+            myHazards.add("Route has blocked intersections.");
+        }
+        if (hasHighRisk()) {
+            myHazards.add("Route has high risk.");
+        }
     }
 
     // Adds up the combined risk factor across all roads in the route

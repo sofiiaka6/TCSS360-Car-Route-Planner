@@ -15,8 +15,8 @@ public class CarPlannerApp {
             graph.loadSimulatedMap();
         }
 
-        RoutePlanner routePlanner = new model.RoutePlanner();
-        PlannerDashboard myDashboard = new PlannerDashboard();
+        RoutePlanner routePlanner = new model.RoutePlanner(graph);
+        PlannerDashboard myDashboard = new PlannerDashboard(graph);
         CarPlannerController myCarPlannerController = new CarPlannerController(myDashboard, routePlanner);
         myDashboard.setVisible(true);
     }
