@@ -14,9 +14,11 @@ public class RoutePlanner extends AbstractModel {
     private GeoPosition myStartPoint;
     private GeoPosition myEndPoint;
     private MapGraph myMapGraph;
+    private SafetyChecker mySafetyChecker;
 
-    public RoutePlanner(MapGraph myMapGraph) {
-        this.myMapGraph = myMapGraph;
+    public RoutePlanner(MapGraph theGraph) {
+        myMapGraph = theGraph;
+        mySafetyChecker = new SafetyChecker(theGraph);
     }
 
 
@@ -55,7 +57,17 @@ public class RoutePlanner extends AbstractModel {
             final GeoPosition oldEndPoint = myEndPoint;
             myChanges.firePropertyChange("routeEnd", oldEndPoint, myEndPoint);
 
+            //connects GeoPosition to an Intersection
+            Intersection start = myMapGraph.getNearestIntersection(myStartPoint.getLatitude(), myStartPoint.getLongitude());
+            Intersection end = myMapGraph.getNearestIntersection(myEndPoint.getLatitude(), myEndPoint.getLongitude());
+
             //algorithm
+            List<Road> path = findRoute(start, end);
+            //todo check if path is safe
+            //not safe, block the risky roads and intersections
+            //rerun findRoute
+            //unblock roads and intersections
+            myChanges.firePropertyChange("routeCalculated", null, path);
         }
     }
 
@@ -86,6 +98,9 @@ public class RoutePlanner extends AbstractModel {
         //tracks previous intersections
         HashMap<Intersection, Intersection> cameFrom = new HashMap<>();
 
+        //for walkBack, tracks the road taken at a certain intersection
+        HashMap<Intersection, Road> roadTaken = new HashMap<>();
+
         //set start g to 0.0
         gScore.put(theStart, 0.0);
         //add start to PQ - algorithm starts at the beginning and looks at adjacent nodes to see what has the best score
@@ -94,12 +109,22 @@ public class RoutePlanner extends AbstractModel {
 
         /* algorithm */
         while (!toExplore.isEmpty()) {
+
             //pop the fastest node off (first case would be start)
             Node current = toExplore.poll();
 
             if (current.intersection.equals(theEnd)) {
-                //return path
-                return null;
+
+                List<Road> path = walkBack(cameFrom, roadTaken, theEnd);
+
+                List<Intersection> intersections = new ArrayList<>();
+                for (Road road : path) {
+                    intersections.add(road.getStart());
+                    intersections.add(road.getEnd());
+                }
+
+                mySafetyChecker.analyzeRoute(path, intersections);
+                return path;
             }
 
             //looks at neighbors and gets f scores
@@ -112,20 +137,63 @@ public class RoutePlanner extends AbstractModel {
 
                 //setup for next loop
                 Intersection next = road.getOtherEnd(current.intersection);
+                //tentative g score
                 double tentGScore = gScore.getOrDefault(current.intersection, Double.MAX_VALUE)
                         + road.getTravelTimeHours();
 
-                //todo compare current gscore to other paths to see if we need to change
+                //if the next intersection has a higher g score
+                if (tentGScore < gScore.getOrDefault(next, Double.MAX_VALUE)) {
+                    //update cameFrom HashMap for tracking path
+                    //next came from current.intersection
+                    cameFrom.put(next, current.intersection);
+                    //put new higher gScore into HashMap for next intersection
+                    gScore.put(next, tentGScore);
+                    //add next as a new Node to be explored
+                    toExplore.add(new Node((next), estimatedTime(next, theEnd)));
+                    //this is for walkBack, makes it easier to track what Road was taken at an Intersection
+                    roadTaken.put(next, road);
+                }
             }
         }
-
-        return null;
+        //returns empty list in case there is no path
+        return Collections.emptyList();
     }
 
-    //todo
     //this will calculate from start to end the linear distance
-    public double estimatedTime(final Intersection theStart, final Intersection theEnd) {
-        return 0.0;
+    private double estimatedTime(final Intersection theStart, final Intersection theEnd) {
+
+        //looked up haversine formula for calculating this
+        final double R = 3958.8;
+        double lat1 = Math.toRadians(theStart.getX());
+        double lat2 = Math.toRadians(theEnd.getX());
+        double dLat = Math.toRadians(theStart.getX() - theEnd.getX());
+        double dLon = Math.toRadians(theStart.getY() - theEnd.getY());
+
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1) * Math.cos(lat2)
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+        double miles = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return miles / 60.0;
+    }
+
+    //method for walking back and making the path
+    private List<Road> walkBack(final HashMap<Intersection, Intersection> cameFrom,
+                                final HashMap<Intersection, Road> roadTaken, final Intersection theEnd) {
+
+        //pointer
+        Intersection current = theEnd;
+        //stores the path
+        LinkedList<Road> path = new LinkedList<>();
+
+        //while roadTaken has the current Intersection in it
+        while (roadTaken.containsKey(current)) {
+            //add intersection to front of list
+            path.addFirst(roadTaken.get(current));
+            //walk backwards to next intersection
+            current = cameFrom.get(current);
+        }
+        return path;
     }
 
     //for algorithm
