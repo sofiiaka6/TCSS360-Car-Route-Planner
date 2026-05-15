@@ -1,12 +1,12 @@
 package view;
 
+import javax.swing.SwingUtilities;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.*;
 import org.jxmapviewer.OSMTileFactoryInfo;
 
 import javax.swing.*;
-import javax.swing.event.MouseInputAdapter;
 import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -50,7 +50,8 @@ public class MapPanel extends JPanel {
         //can adjust the map's zoom based on how big of an area we want to cover
 
                 myMapViewer.setAddressLocation(tacoma);
-                myMapViewer.setZoom(3);
+                myMapViewer.setZoom(5);
+
 
         MouseInputListener panListener = new PanMouseInputListener(myMapViewer);
         myMapViewer.addMouseListener(panListener);
@@ -59,29 +60,24 @@ public class MapPanel extends JPanel {
 
         myMapViewer.addMouseListener(new MouseAdapter() {
 
-
-            private Point myPressPoint;
-
             @Override
-            public void mousePressed(final MouseEvent theEvent) {
-                myPressPoint = theEvent.getPoint();
-            }
+            public void mouseClicked(MouseEvent e) {
 
-            @Override
-            public void mouseReleased(final MouseEvent theEvent) {
-                if (myMapClickListener == null || myPressPoint == null) {
-                    return;
-                }
-                // Only fire if the mouse barely moved (not a pan drag)
-                double distance = myPressPoint.distance(theEvent.getPoint());
-                if (distance < 5) {
-                    GeoPosition clicked =
-                            viewportPixelToGeo(theEvent.getPoint());
+                if (SwingUtilities.isLeftMouseButton(e)
+                        && e.getClickCount() == 1) {
 
-                    if (clicked != null) {
-                        myMapClickListener.accept(clicked);
+                    GeoPosition clickedPosition =
+                            myMapViewer.convertPointToGeoPosition(e.getPoint());
+
+                    System.out.println("Latitude: "
+                            + clickedPosition.getLatitude());
+
+                    System.out.println("Longitude: "
+                            + clickedPosition.getLongitude());
+
+                    if (myMapClickListener != null) {
+                        myMapClickListener.accept(clickedPosition);
                     }
-
                 }
             }
         });
@@ -97,38 +93,48 @@ public class MapPanel extends JPanel {
         }
 
 
-        private GeoPosition viewportPixelToGeo (final Point thePoint) {
-
-        Rectangle viewport = new Rectangle(thePoint);
-
-        if (viewport == null) {
-            return null;
-        }
-
-            // Absolute pixel position in the full tile map
-            int absX = viewport.x + thePoint.x;
-            int absY = viewport.y + thePoint.y;
-
-            TileFactory tf = myMapViewer.getTileFactory();
-            TileFactoryInfo tfi = tf.getInfo();
-            int zoom = myMapViewer.getZoom();
-            int zoomLevel = tfi.getMaximumZoomLevel() - zoom;
-
-            // Total map size in pixels at this zoom level
-            int mapSize = tfi.getMapWidthInTilesAtZoom(zoomLevel) * tfi.getTileSize(zoomLevel);
-
-            // Web Mercator projection: pixel -> longitude
-            double lon = (absX / (double) mapSize) * 360.0 - 180.0;
-
-            // Web Mercator projection: pixel -> latitude
-            double n = Math.PI - (2.0 * Math.PI * absY) / mapSize;
-            double lat = Math.toDegrees(Math.atan(Math.sinh(n)));
-
-            return new GeoPosition(lat, lon);
-        }
-
-    //    //public view.RoutePainter getRoutePainter() {
+    //public view.RoutePainter getRoutePainter() {
 //        return myRoutePainter;
+
+
+
+
+
+
+
+
+
+
+//        private GeoPosition viewportPixelToGeo(final Point thePoint) {
+//
+//        Rectangle viewport = new Rectangle(thePoint);
+//
+//        if (viewport == null) {
+//            return null;
+//        }
+//
+//            // Absolute pixel position in the full tile map
+//            int absX = viewport.x + thePoint.x;
+//            int absY = viewport.y + thePoint.y;
+//
+//            TileFactory tf = myMapViewer.getTileFactory();
+//            TileFactoryInfo tfi = tf.getInfo();
+//            int zoom = myMapViewer.getZoom();
+//            int zoomLevel = tfi.getMaximumZoomLevel() - zoom;
+//
+//            // Total map size in pixels at this zoom level
+//            int mapSize = tfi.getMapWidthInTilesAtZoom(zoomLevel) * tfi.getTileSize(zoomLevel);
+//
+//            // Web Mercator projection: pixel -> longitude
+//            double lon = (absX / (double) mapSize) * 360.0 - 180.0;
+//
+//            // Web Mercator projection: pixel -> latitude
+//            double n = Math.PI - (2.0 * Math.PI * absY) / mapSize;
+//            double lat = Math.toDegrees(Math.atan(Math.sinh(n)));
+//
+//            return new GeoPosition(lat, lon);
+//        }
+
 //    }
 
 
