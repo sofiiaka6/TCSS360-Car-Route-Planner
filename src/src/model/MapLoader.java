@@ -1,4 +1,4 @@
-package model;
+package view;
 
 import org.w3c.dom.*;
 import javax.xml.parsers.*;
@@ -8,7 +8,7 @@ import java.util.*;
 public class MapLoader {
 
     // Load from the .osm file that is located in resources
-    public static void loadFromFile(MapGraph theGraph, String theFilename) throws Exception {
+    public static void loadFromFile(view.MapGraph theGraph, String theFilename) throws Exception {
         InputStream fileStream = MapLoader.class
                 .getClassLoader()
                 .getResourceAsStream(theFilename);
@@ -23,7 +23,7 @@ public class MapLoader {
         doc.getDocumentElement().normalize();
 
         // First pass — collect all nodes (intersections)
-        Map<String, Intersection> nodeMap = new HashMap<>();
+        Map<String, view.Intersection> nodeMap = new HashMap<>();
         NodeList nodes = doc.getElementsByTagName("node");
 
         for (int i = 0; i < nodes.getLength(); i++) {
@@ -117,7 +117,7 @@ public class MapLoader {
     // Speed defaults by road type
     private static int getDefaultSpeed(String theRoadType) {
         switch (theRoadType) {
-            case "highway":      return 65;
+            case "trunk":        return 65;
             case "primary":      return 45;
             case "secondary":    return 35;
             case "residential":  return 25;

@@ -5,18 +5,20 @@ import org.jxmapviewer.viewer.GeoPosition;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.util.function.Consumer;
 
 
 public class PlannerDashboard extends JFrame  {
 
     final private Dimension myScreenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    private model.RoutePlanner myRoutePlanner;
-    private MapPanel myMapPanel;
-    private MenuBar myMenuBar;
-    private ControlPanel myControlPanel;
-    private SafetyPanel mySafetyPanel;
+    private RoutePlanner myRoutePlanner;
 
-    public PlannerDashboard(model.MapGraph theGraph) {
+    private view.MapPanel myMapPanel;
+    private MenuBar myMenuBar;
+    private view.ControlPanel myControlPanel;
+    private view.SafetyPanel mySafetyPanel;
+
+    public PlannerDashboard() {
 
         setTitle("Self-Driving Car Route Planner and Safety Checker");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -24,20 +26,20 @@ public class PlannerDashboard extends JFrame  {
         final int width = myScreenSize.width;
         final int height = myScreenSize.height;
 
-        myControlPanel = new ControlPanel();
+        myControlPanel = new view.ControlPanel();
         myMenuBar = new MenuBar();
         setJMenuBar(myMenuBar);
 
         // Control Panel
-        JPanel topControlPanel = new JPanel();
+        JPanel topControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
 
         topControlPanel.add(myControlPanel.getMyPlanRouteButton());
         topControlPanel.add(myControlPanel.getMySimulateConditionsButton());
 
         // Main Panels
 
-        myMapPanel = new MapPanel(this);
-        mySafetyPanel = new SafetyPanel();
+        myMapPanel = new view.MapPanel(this);
+        mySafetyPanel = new view.SafetyPanel();
 
         setLayout(new BorderLayout());
 
@@ -56,10 +58,13 @@ public class PlannerDashboard extends JFrame  {
         setResizable(false);
 
     }
-    public MapPanel getMapPanel() {
+    public view.MapPanel getMapPanel() {
         return  myMapPanel;
     }
 
+    public void setMapClickedListener(final Consumer<GeoPosition> theListener) {
+        myMapPanel.setMyMapClickListener(theListener);
+    }
 
     public void mapClicked(GeoPosition theLocation) {
 

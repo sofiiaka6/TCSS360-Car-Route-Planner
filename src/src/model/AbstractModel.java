@@ -1,11 +1,10 @@
-package model;
-
+package model.model;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
 
 // to avoid duplicate code since we don't have a "God" model class (multiple classes need propertychanges)
-public abstract class AbstractModel implements DatabaseManager.PropertyChangeEnabled {
+public abstract class AbstractModel implements PropertyChangeEnabled{
 
     protected final PropertyChangeSupport myChanges = new PropertyChangeSupport(this);
 

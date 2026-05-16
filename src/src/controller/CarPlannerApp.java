@@ -1,11 +1,16 @@
 package controller;
 
 import model.*;
+import view.MapLoader;
 import view.PlannerDashboard;
-import model.MapGraph;
+import view.MapGraph;
+import view.RoutePlanner;
+
+import javax.swing.*;
 
 public class CarPlannerApp {
     public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
         MapGraph graph = new MapGraph();
 
         try {
@@ -15,9 +20,10 @@ public class CarPlannerApp {
             graph.loadSimulatedMap();
         }
 
-        RoutePlanner routePlanner = new model.RoutePlanner(graph);
-        PlannerDashboard myDashboard = new PlannerDashboard(graph);
+        RoutePlanner routePlanner = new model.RoutePlanner();
+        PlannerDashboard myDashboard = new PlannerDashboard();
         CarPlannerController myCarPlannerController = new CarPlannerController(myDashboard, routePlanner);
         myDashboard.setVisible(true);
+    });
     }
 }

@@ -1,7 +1,7 @@
 package controller;
-
+import view.RoutePlanner;
+import org.jxmapviewer.viewer.GeoPosition;
 import view.PlannerDashboard;
-import model.RoutePlanner;
 
 import javax.swing.*;
 import java.beans.PropertyChangeEvent;
@@ -21,49 +21,73 @@ public class CarPlannerController implements PropertyChangeListener {
 
         //controller listents to models:
         myRoutePlanner.addPropertyChangeListener(this);
-        addListeners();
+
+        //adding listeners
+      addMenuBarListeners();
+      addControlPanelListeners();
+      addMapListener();
     }
 
     private void exit() {
-        int result = JOptionPane.showConfirmDialog(myPlannerDashboard, "Are you sure you want to Exit?", "Confirm", JOptionPane.YES_NO_OPTION);
+        int result = JOptionPane.showConfirmDialog(myPlannerDashboard,
+                "Are you sure you want to Exit?",
+                "Confirm", JOptionPane.YES_NO_OPTION);
         if (result == JOptionPane.YES_OPTION) {
             System.exit(0);
         }
     }
 
     private void saveRoute() {
-
+        if (!myRoutePlanner.routeSelected()) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "No route to save. Please select a start and end point.",
+                    "Save Route", JOptionPane.WARNING_MESSAGE);
+            return;
+        } else {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "Saving Route...", "Save Route",
+                    JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
     private void loadRoute() {
 
+        JOptionPane.showMessageDialog(myPlannerDashboard,
+                "Loading Route...", "Load Route",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
 
     private void about()  {
-       String about = "Route-planning and safety-checking application for autonomous cars. " +
+       String about = "Route-planning and safety-checking application for autonomous cars. \n" +
                "The system will generate routes between user-specified points and simulate environmental conditions that may aﬀect route safety.";
-        JOptionPane.showMessageDialog(myPlannerDashboard, about, "About Self-Driving Car Route Planner and Safety Checker", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(myPlannerDashboard,
+                about,
+                "About Self-Driving Car Route Planner and Safety Checker",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void instructions(){
-
+    JOptionPane.showMessageDialog(myPlannerDashboard, "How to use Self-Driving Car Route Planner and Safety Checker:\n\n"+
+            "1. Click on the map to select a starting point.\n" +
+            "2. Click a second location to set the destination\n" +
+            "3. Press 'Plan Route' button to calculate the fastest path\n" +
+            "4. Use 'Simulate Conditions' button to apply weather and traffic\n" +
+            "5. Save or load routes from the File Menu",
+            "Instructions",
+            JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void planRoute(){
-        //model. something
-        //view. something
-    }
 
     private void simulateConditions(){
-    //model.something
+    JOptionPane.showMessageDialog(myPlannerDashboard, "Simulate Conditions for Car Route Planner",
+            "Simulate Conditions",
+            JOptionPane.INFORMATION_MESSAGE);
+
+        //model.something
         //view.something
     }
 
-
-    private void addListeners() {
-        addMenuBarListeners();
-    }
 
     //controller listens to view
     private void addMenuBarListeners(){
@@ -81,15 +105,67 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.addSimulateConditionsListener(theEvent -> simulateConditions());
     }
 
+    private void addMapListener() {
+        myPlannerDashboard.setMapClickedListener(this::onMapClicked);
+    }
+
+    private void onMapClicked(final GeoPosition thePosition) {
+        myRoutePlanner.addPoint(thePosition);
+        updateStatusLog();
+    }
+
+    private void updateStatusLog() {
+        final StringBuilder sb = new StringBuilder();
+
+        final GeoPosition start = myRoutePlanner.getMyStartPoint();
+        final GeoPosition end = myRoutePlanner.getMyEndPoint();
+
+        if (start == null) {
+            sb.append("Click a point on the map to set the start.");
+        } else {
+            sb.append("Start:\n");
+            sb.append(String.format("  Lat: %.5f  Lon: %.5f%n",
+                    start.getLatitude(), start.getLongitude()));
+
+            if (end == null) {
+                sb.append("\nClick a second point to set the destination.");
+            } else {
+                sb.append("\nEnd:\n");
+                sb.append(String.format("  Lat: %.5f  Lon: %.5f%n",
+                        end.getLatitude(), end.getLongitude()));
+                sb.append("\nRoute ready — click 'Plan Route' to calculate.");
+            }
+        }
+
+        myPlannerDashboard.updateSafetyLog(sb.toString());
+    }
+
+
+    private void planRoute() {
+        myRoutePlanner.calculateRoute();
+        myPlannerDashboard.updateSafetyLog("Route calculated. \n Start: "
+                + myRoutePlanner.getMyStartPoint()
+                + "/n End: " + myRoutePlanner.getMyEndPoint()
+                + "\n");
+    }
 
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
-//        switch (theEvent.getPropertyName()) {
-//
-//            case: "routeUpdated"
-//
-//                    boolean enabled =
-//        }
+        switch (theEvent.getPropertyName()) {
+
+            case "routeUpdated":
+                final boolean routeReady = (Boolean) theEvent.getNewValue();
+                myPlannerDashboard.enabledPlanRoute(routeReady);
+                break;
+
+            case "routeCalculated":
+                // routepainter to draw the route on the map
+                break;
+
+            default:
+                break;
+
+        }
     }
     }
 
