@@ -1,5 +1,6 @@
 package model;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,9 +14,11 @@ public class SafetyChecker {
     private List<Intersection> myPlannedIntersections;
     private MapGraph myGraph;
     private List<String> myHazards;
+    private RoutePlanner myRoutePlanner;
 
-    public SafetyChecker(MapGraph theGraph) {
+    public SafetyChecker(MapGraph theGraph, RoutePlanner theRoutePlanner) {
         myGraph = theGraph;
+        myRoutePlanner = theRoutePlanner;
         myPlannedRoads = new ArrayList<>();
         myPlannedIntersections = new ArrayList<>();
         myHazards = new ArrayList<>();
@@ -38,8 +41,9 @@ public class SafetyChecker {
         if (hasBlockedIntersections()) {
             myHazards.add("Route has blocked intersections.");
         }
+
         if (hasHighRisk()) {
-            myHazards.add("Route has high risk.");
+            myHazards.add("Route has high risk. Alternate route will be suggested.");
         }
     }
 
@@ -95,10 +99,39 @@ public class SafetyChecker {
     }
 
     // Called by RoutePlanner when the primary route is unsafe
-    public List<Intersection> suggestAlternative() {
-        // algorithm will be called here?
-        // RoutePlanner will handle the actual pathfinding for alternatives
-        // SafetyChecker just signals that one is needed
-        return null; // TODO — wire up to RoutePlanner
+    public List<Road> suggestAlternative() {
+
+        double riskFactor = 0.0;
+        //copy of original to plug back in
+        ArrayList<Road> originalPlannedRoads = new ArrayList<>(myPlannedRoads);
+
+
+        ArrayList<Road> hazardousRoads = new ArrayList<>();
+
+        //list of hazardous roads
+        for (Road road : myPlannedRoads) {
+            if (road.getCombinedRiskFactor() > UNSAFE_RISK_THRESHOLD) {
+                hazardousRoads.add(road);
+            }
+        }
+
+        //sets all hazardous roads to blocked so the next findRoute will ignore them
+        for (Road road : hazardousRoads) {
+            //block hazardous roads and find new path, unblock them after
+            road.setBlocked(true);
+        }
+
+        List<Road> newPath = myRoutePlanner.findRoute(myPlannedIntersections.getFirst(), myPlannedIntersections.getLast());
+        //unblock the roads that were temporarily blocked
+        for (Road road : hazardousRoads) {
+            road.setBlocked(false);
+        }
+
+        myPlannedRoads.clear();
+
+        //put back in the original map
+        myPlannedRoads.addAll(originalPlannedRoads);
+
+        return newPath;
     }
 }

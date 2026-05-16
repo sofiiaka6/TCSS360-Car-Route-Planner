@@ -15,7 +15,7 @@ public class RoutePlanner extends model.AbstractModel {
 
     public RoutePlanner(MapGraph theGraph) {
         myMapGraph = theGraph;
-        mySafetyChecker = new SafetyChecker(theGraph);
+        mySafetyChecker = new SafetyChecker(theGraph, this);
     }
 
     public void addPoint(final GeoPosition thePoint) {
@@ -59,10 +59,11 @@ public class RoutePlanner extends model.AbstractModel {
 
             //algorithm
             List<Road> path = findRoute(start, end);
-            //todo check if path is safe
-            //not safe, block the risky roads and intersections
-            //rerun findRoute
-            //unblock roads and intersections
+
+            //not safe, suggest alternative
+            if (!mySafetyChecker.isRouteSafe()) {
+                path = mySafetyChecker.suggestAlternative();
+            }
             myChanges.firePropertyChange("routeCalculated", null, path);
         }
     }
