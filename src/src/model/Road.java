@@ -1,4 +1,7 @@
-package view;
+package model;
+
+import model.Environment;
+import model.Intersection;
 
 public class Road {
 

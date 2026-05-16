@@ -1,4 +1,6 @@
-package view;
+package model;
+
+import model.MapGraph;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,31 +1,52 @@
 package controller;
+import model.Environment;
+import model.EnvironmentSimulator;
+import model.MapGraph;
+import model.Road;
 import view.RoutePlanner;
 import org.jxmapviewer.viewer.GeoPosition;
 import view.PlannerDashboard;
+import view.SimulationPanel;
 
 import javax.swing.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
 public class CarPlannerController implements PropertyChangeListener {
-   //add all classes that need listeners
+    //add all classes that need listeners
     private PlannerDashboard myPlannerDashboard;
     private final RoutePlanner myRoutePlanner;
+    private final MapGraph myGraph;
+    private final EnvironmentSimulator myEnvironmentSimulator;
 
     //store reference to ALL models
-    public CarPlannerController(final PlannerDashboard thePlannerDashboard, final RoutePlanner theRoutePlanner) {
+    public CarPlannerController(final PlannerDashboard thePlannerDashboard, final RoutePlanner theRoutePlanner, final MapGraph theGraph) {
 
         myPlannerDashboard = thePlannerDashboard;
         //do the same for all the other classes
         myRoutePlanner = theRoutePlanner;
+        myGraph = theGraph;
+        myEnvironmentSimulator = new EnvironmentSimulator(theGraph);
 
+        myPlannerDashboard.getMapPanel().setMyMapClickListener(position -> {
+            myPlannerDashboard.mapClicked(position);
+            myPlannerDashboard.enabledPlanRoute(myRoutePlanner.routeSelected());
+        });
+        SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
+        simPanel.addApplyListener(e -> applyConditions());
+        simPanel.addResetListener(e -> resetConditions());
         //controller listents to models:
         myRoutePlanner.addPropertyChangeListener(this);
 
         //adding listeners
-      addMenuBarListeners();
-      addControlPanelListeners();
-      addMapListener();
+        addListeners();
+
+    }
+
+    private void addListeners() {
+        addMenuBarListeners();
+        addControlPanelListeners();
+        addMapListener();
     }
 
     private void exit() {
@@ -59,8 +80,8 @@ public class CarPlannerController implements PropertyChangeListener {
 
 
     private void about()  {
-       String about = "Route-planning and safety-checking application for autonomous cars. \n" +
-               "The system will generate routes between user-specified points and simulate environmental conditions that may aﬀect route safety.";
+        String about = "Route-planning and safety-checking application for autonomous cars. \n" +
+                "The system will generate routes between user-specified points and simulate environmental conditions that may aﬀect route safety.";
         JOptionPane.showMessageDialog(myPlannerDashboard,
                 about,
                 "About Self-Driving Car Route Planner and Safety Checker",
@@ -68,26 +89,57 @@ public class CarPlannerController implements PropertyChangeListener {
     }
 
     private void instructions(){
-    JOptionPane.showMessageDialog(myPlannerDashboard, "How to use Self-Driving Car Route Planner and Safety Checker:\n\n"+
-            "1. Click on the map to select a starting point.\n" +
-            "2. Click a second location to set the destination\n" +
-            "3. Press 'Plan Route' button to calculate the fastest path\n" +
-            "4. Use 'Simulate Conditions' button to apply weather and traffic\n" +
-            "5. Save or load routes from the File Menu",
-            "Instructions",
-            JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(myPlannerDashboard, "How to use Self-Driving Car Route Planner and Safety Checker:\n\n"+
+                        "1. Click on the map to select a starting point.\n" +
+                        "2. Click a second location to set the destination\n" +
+                        "3. Press 'Plan Route' button to calculate the fastest path\n" +
+                        "4. Use 'Simulate Conditions' button to apply weather and traffic\n" +
+                        "5. Save or load routes from the File Menu",
+                "Instructions",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
 
     private void simulateConditions(){
-    JOptionPane.showMessageDialog(myPlannerDashboard, "Simulate Conditions for Car Route Planner",
-            "Simulate Conditions",
-            JOptionPane.INFORMATION_MESSAGE);
-
+        myPlannerDashboard.showSimulationPanel();
+//        JOptionPane.showMessageDialog(myPlannerDashboard, "Simulate Conditions for Car Route Planner",
+//                "Simulate Conditions",
+//                JOptionPane.INFORMATION_MESSAGE);
         //model.something
         //view.something
     }
 
+    // called when user hits Apply in the simulation panel
+    private void applyConditions() {
+        SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
+        Environment selectedWeather = simPanel.getSelectedWeather();
+        double trafficDensity       = simPanel.getTrafficDensity();
+
+        // apply weather and traffic to every road in the graph
+        for (Road road : myGraph.getRoads()) {
+            myEnvironmentSimulator.applyWeatherRoad(selectedWeather, road);
+            myEnvironmentSimulator.applyTrafficRoad(road, trafficDensity);
+        }
+
+        // update the safety log so the user sees what was applied
+        myPlannerDashboard.updateSafetyLog(
+                "Conditions applied:\n" +
+                        "  Weather: " + selectedWeather.name() +
+                        "  (risk: " + selectedWeather.getRiskFactor() + ")\n" +
+                        "  Traffic density: " + (int)(trafficDensity * 100) + "%\n\n" +
+                        "Recalculate your route to see updated safety results."
+        );
+    }
+
+    // called when user hits Reset in the simulation panel
+    private void resetConditions() {
+        myEnvironmentSimulator.resetConditions(myGraph);
+        myPlannerDashboard.getSimulationPanel().resetControls();
+        myPlannerDashboard.updateSafetyLog(
+                "All conditions reset to default.\n" +
+                        "Roads are clear with no traffic."
+        );
+    }
 
     //controller listens to view
     private void addMenuBarListeners(){
@@ -140,7 +192,6 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.updateSafetyLog(sb.toString());
     }
 
-
     private void planRoute() {
         myRoutePlanner.calculateRoute();
         myPlannerDashboard.updateSafetyLog("Route calculated. \n Start: "
@@ -167,7 +218,6 @@ public class CarPlannerController implements PropertyChangeListener {
 
         }
     }
-    }
-
+}
 
 

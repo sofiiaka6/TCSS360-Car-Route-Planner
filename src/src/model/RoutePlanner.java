@@ -1,7 +1,13 @@
 package model;
 
-import model.model.AbstractModel;
 import org.jxmapviewer.viewer.GeoPosition;
+
+import java.util.*;
+
+import model.AbstractModel;
+import org.jxmapviewer.viewer.GeoPosition;
+import model.SafetyChecker;
+import model.MapGraph;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +22,7 @@ public class RoutePlanner extends AbstractModel {
     private MapGraph myMapGraph;
     private SafetyChecker mySafetyChecker;
 
-    public RoutePlanner(MapGraph theGraph) {
+    public RoutePlanner(model.MapGraph theGraph) {
         myMapGraph = theGraph;
         mySafetyChecker = new SafetyChecker(theGraph);
     }

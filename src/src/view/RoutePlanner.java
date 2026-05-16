@@ -1,6 +1,8 @@
 package view;
 import model.AbstractModel;
+import model.MapGraph;
 import org.jxmapviewer.viewer.GeoPosition;
+
 
 // CONNECT TO ROUTEPAINTER
 //USES ALGORITHM
@@ -8,9 +10,9 @@ public class RoutePlanner extends AbstractModel {
 
     private GeoPosition myStartPoint;
     private GeoPosition myEndPoint;
-    private final view.MapGraph myGraph;
+    private final MapGraph myGraph;
 
-    public RoutePlanner(final view.MapGraph theGraph) {
+    public RoutePlanner(final MapGraph theGraph) {
        myGraph = theGraph;
     }
 

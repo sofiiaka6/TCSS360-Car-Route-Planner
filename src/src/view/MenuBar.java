@@ -40,7 +40,6 @@ public class MenuBar extends JMenuBar {
 
     }
 
-
     //getters
 
     public JMenuItem getMySaveRoute() {

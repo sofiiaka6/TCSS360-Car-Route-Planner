@@ -11,12 +11,12 @@ import java.util.function.Consumer;
 public class PlannerDashboard extends JFrame  {
 
     final private Dimension myScreenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    private RoutePlanner myRoutePlanner;
-
-    private view.MapPanel myMapPanel;
+    private model.RoutePlanner myRoutePlanner;
+    private MapPanel myMapPanel;
     private MenuBar myMenuBar;
-    private view.ControlPanel myControlPanel;
-    private view.SafetyPanel mySafetyPanel;
+    private ControlPanel myControlPanel;
+    private SafetyPanel mySafetyPanel;
+    private SimulationPanel mySimulationPanel;
 
     public PlannerDashboard() {
 
@@ -26,7 +26,7 @@ public class PlannerDashboard extends JFrame  {
         final int width = myScreenSize.width;
         final int height = myScreenSize.height;
 
-        myControlPanel = new view.ControlPanel();
+        myControlPanel = new ControlPanel();
         myMenuBar = new MenuBar();
         setJMenuBar(myMenuBar);
 
@@ -40,6 +40,9 @@ public class PlannerDashboard extends JFrame  {
 
         myMapPanel = new view.MapPanel(this);
         mySafetyPanel = new view.SafetyPanel();
+        mySimulationPanel = new SimulationPanel(this);
+        myMapPanel = new MapPanel(this);
+
 
         setLayout(new BorderLayout());
 
@@ -58,7 +61,7 @@ public class PlannerDashboard extends JFrame  {
         setResizable(false);
 
     }
-    public view.MapPanel getMapPanel() {
+    public MapPanel getMapPanel() {
         return  myMapPanel;
     }
 
@@ -126,6 +129,13 @@ public class PlannerDashboard extends JFrame  {
         myControlPanel.getMySimulateConditionsButton().addActionListener(theListener);
     }
 
+    public SimulationPanel getSimulationPanel() {
+        return mySimulationPanel;
+    }
+
+    public void showSimulationPanel() {
+        mySimulationPanel.setVisible(true);
+    }
 
 }
 
