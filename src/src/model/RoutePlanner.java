@@ -89,7 +89,7 @@ public class RoutePlanner extends model.AbstractModel {
                 (nodeA, nodeB) -> Double.compare(nodeA.f, nodeB.f));
 
         //tracks best travel time from start at each intersection
-                //intersection, g
+        //intersection, g
         HashMap<Intersection, Double> gScore = new HashMap<>();
 
         //tracks previous intersections
