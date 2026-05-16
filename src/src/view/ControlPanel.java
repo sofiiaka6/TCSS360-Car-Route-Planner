@@ -1,20 +1,23 @@
 package view;
 
 import javax.swing.*;
-import java.awt.event.ActionListener;
 
 public class ControlPanel {
 
-    private final JButton myPlanRouteButton;
+    private final JButton myGetDirections;
 
     private final JButton mySimulateConditionsButton;
 
+
     public ControlPanel() {
 
-        myPlanRouteButton = new JButton("Plan Route");
+        myGetDirections = new JButton("Directions");
+        // button icon
+      //  myGetDirections.setIcon(new ImageIcon(getClass().getResource("/images/getDirections.png")));
+
 
         //enable once start and end is selected
-        myPlanRouteButton.setEnabled(false);
+        myGetDirections.setEnabled(false);
         mySimulateConditionsButton = new JButton("Simulate Conditions");
 
     }
@@ -23,8 +26,8 @@ public class ControlPanel {
         return mySimulateConditionsButton;
     }
 
-    public JButton getMyPlanRouteButton() {
-        return myPlanRouteButton;
+    public JButton getMyGetDirections() {
+        return myGetDirections;
     }
 
 }

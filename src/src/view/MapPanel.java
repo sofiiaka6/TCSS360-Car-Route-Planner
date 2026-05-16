@@ -42,11 +42,6 @@ public class MapPanel extends JPanel {
         setLayout(new BorderLayout());
         add(myMapViewer, BorderLayout.CENTER);
 
-        //route painter
-        myRoutePainter = new RoutePainter();
-        //  myMapViewer.setOverlayPainter(myRoutePainter);
-
-
         //can adjust the map's zoom based on how big of an area we want to cover
 
                 myMapViewer.setAddressLocation(tacoma);

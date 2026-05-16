@@ -1,11 +1,14 @@
 package controller;
+import view.RoutePainter;
 import view.RoutePlanner;
 import org.jxmapviewer.viewer.GeoPosition;
 import view.PlannerDashboard;
 
 import javax.swing.*;
+import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.List;
 
 public class CarPlannerController implements PropertyChangeListener {
    //add all classes that need listeners
@@ -40,7 +43,7 @@ public class CarPlannerController implements PropertyChangeListener {
     private void saveRoute() {
         if (!myRoutePlanner.routeSelected()) {
             JOptionPane.showMessageDialog(myPlannerDashboard,
-                    "No route to save. Please select a start and end point.",
+                    "No route to save.\n Please select a start and end point.",
                     "Save Route", JOptionPane.WARNING_MESSAGE);
             return;
         } else {
@@ -71,7 +74,7 @@ public class CarPlannerController implements PropertyChangeListener {
     JOptionPane.showMessageDialog(myPlannerDashboard, "How to use Self-Driving Car Route Planner and Safety Checker:\n\n"+
             "1. Click on the map to select a starting point.\n" +
             "2. Click a second location to set the destination\n" +
-            "3. Press 'Plan Route' button to calculate the fastest path\n" +
+            "3. Press 'Directions' button to calculate the fastest path\n" +
             "4. Use 'Simulate Conditions' button to apply weather and traffic\n" +
             "5. Save or load routes from the File Menu",
             "Instructions",
@@ -133,7 +136,7 @@ public class CarPlannerController implements PropertyChangeListener {
                 sb.append("\nEnd:\n");
                 sb.append(String.format("  Lat: %.5f  Lon: %.5f%n",
                         end.getLatitude(), end.getLongitude()));
-                sb.append("\nRoute ready — click 'Plan Route' to calculate.");
+                sb.append("\nClick 'Directions' to calculate route.");
             }
         }
 
@@ -155,11 +158,22 @@ public class CarPlannerController implements PropertyChangeListener {
 
             case "routeUpdated":
                 final boolean routeReady = (Boolean) theEvent.getNewValue();
-                myPlannerDashboard.enabledPlanRoute(routeReady);
+                myPlannerDashboard.enabledGetDirections(routeReady);
                 break;
 
+
             case "routeCalculated":
-                // routepainter to draw the route on the map
+                List<GeoPosition> route = myRoutePlanner.getCalculatedRoute();
+
+                //need to pick a color to paint the road based on SafetyChecker
+                //Testing colors
+
+                Color routeColor = Color.BLUE;
+                RoutePainter painter = new RoutePainter(route, routeColor);
+
+                myPlannerDashboard.getMapPanel().getMapViewer().setOverlayPainter(painter);
+                myPlannerDashboard.getMapPanel().getMapViewer().repaint();
+
                 break;
 
             default:

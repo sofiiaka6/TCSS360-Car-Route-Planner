@@ -29,8 +29,10 @@ public class MenuBar extends JMenuBar {
 
         myFile.add(mySaveRoute);
         myFile.add(myLoadRoute);
+        myFile.add(myExit);
+
+
         myHelp.add(myAbout);
-        myHelp.add(myExit);
         myHelp.add(myInstructions);
 
         add(myFile);

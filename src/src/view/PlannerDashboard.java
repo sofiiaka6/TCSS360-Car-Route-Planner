@@ -31,10 +31,12 @@ public class PlannerDashboard extends JFrame  {
         setJMenuBar(myMenuBar);
 
         // Control Panel
-        JPanel topControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        JPanel topControlPanel = new JPanel();
+        topControlPanel.setLayout(new BoxLayout(topControlPanel, BoxLayout.Y_AXIS));
 
-        topControlPanel.add(myControlPanel.getMyPlanRouteButton());
+
         topControlPanel.add(myControlPanel.getMySimulateConditionsButton());
+        topControlPanel.add(myControlPanel.getMyGetDirections());
 
         // Main Panels
 
@@ -43,7 +45,7 @@ public class PlannerDashboard extends JFrame  {
 
         setLayout(new BorderLayout());
 
-        add(topControlPanel, BorderLayout.NORTH);
+        add(topControlPanel, BorderLayout.WEST);
         add(myMapPanel, BorderLayout.CENTER);
         add(mySafetyPanel, BorderLayout.SOUTH);
 
@@ -92,8 +94,8 @@ public class PlannerDashboard extends JFrame  {
         mySafetyPanel.updateLog(theText);
     }
 
-    public void enabledPlanRoute(final boolean theEnabled) {
-        myControlPanel.getMyPlanRouteButton().setEnabled(theEnabled);
+    public void enabledGetDirections(final boolean theEnabled) {
+        myControlPanel.getMyGetDirections().setEnabled(theEnabled);
     }
 
     //Listeners
@@ -118,7 +120,7 @@ public class PlannerDashboard extends JFrame  {
     }
 
     public void addPlanRouteListener(final ActionListener theListener) {
-        myControlPanel.getMyPlanRouteButton().addActionListener(theListener);
+        myControlPanel.getMyGetDirections().addActionListener(theListener);
     }
 
 
