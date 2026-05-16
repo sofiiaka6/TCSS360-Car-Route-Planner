@@ -121,7 +121,9 @@ public class SafetyChecker {
             road.setBlocked(true);
         }
 
-        List<Road> newPath = myRoutePlanner.findRoute(myPlannedIntersections.getFirst(), myPlannedIntersections.getLast());
+        //todo might break
+        List<Road> newPath = myRoutePlanner.findRoute(myPlannedIntersections.get(0),
+                myPlannedIntersections.get(myPlannedIntersections.size() - 1));
         //unblock the roads that were temporarily blocked
         for (Road road : hazardousRoads) {
             road.setBlocked(false);

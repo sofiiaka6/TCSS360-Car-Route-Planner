@@ -27,7 +27,7 @@ public class MapPanel extends JPanel {
 
         // OpenStreetMap tiles
         TileFactoryInfo info = new OSMTileFactoryInfo("OpenStreetMap",
-                  "https://tile.openstreetmap.or");
+                  "https://tile.openstreetmap.org");
 
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         myMapViewer.setTileFactory(tileFactory);
