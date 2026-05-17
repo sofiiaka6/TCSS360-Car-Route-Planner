@@ -8,6 +8,8 @@ public class ControlPanel {
 
     private final JButton mySimulateConditionsButton;
 
+    private final JButton myClear;
+
 
     public ControlPanel() {
 
@@ -18,7 +20,11 @@ public class ControlPanel {
 
         //enable once start and end is selected
         myGetDirections.setEnabled(false);
+
         mySimulateConditionsButton = new JButton("Simulate Conditions");
+
+        myClear = new JButton("Clear");
+
 
     }
 
@@ -28,6 +34,10 @@ public class ControlPanel {
 
     public JButton getMyGetDirections() {
         return myGetDirections;
+    }
+
+    public JButton getMyClear() {
+        return myClear;
     }
 
 }

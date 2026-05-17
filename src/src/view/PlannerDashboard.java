@@ -6,6 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.util.function.Consumer;
+import model.RoutePlanner;
 
 
 public class PlannerDashboard extends JFrame  {
@@ -13,10 +14,10 @@ public class PlannerDashboard extends JFrame  {
     final private Dimension myScreenSize = Toolkit.getDefaultToolkit().getScreenSize();
     private RoutePlanner myRoutePlanner;
 
-    private view.MapPanel myMapPanel;
+    private MapPanel myMapPanel;
     private MenuBar myMenuBar;
-    private view.ControlPanel myControlPanel;
-    private view.SafetyPanel mySafetyPanel;
+    private ControlPanel myControlPanel;
+    private SafetyPanel mySafetyPanel;
 
     public PlannerDashboard() {
 
@@ -37,11 +38,12 @@ public class PlannerDashboard extends JFrame  {
 
         topControlPanel.add(myControlPanel.getMySimulateConditionsButton());
         topControlPanel.add(myControlPanel.getMyGetDirections());
+        topControlPanel.add(myControlPanel.getMyClear());
 
         // Main Panels
 
-        myMapPanel = new view.MapPanel(this);
-        mySafetyPanel = new view.SafetyPanel();
+        myMapPanel = new MapPanel();
+        mySafetyPanel = new SafetyPanel();
 
         setLayout(new BorderLayout());
 
@@ -60,34 +62,20 @@ public class PlannerDashboard extends JFrame  {
         setResizable(false);
 
     }
-    public view.MapPanel getMapPanel() {
+
+
+
+    public MapPanel getMapPanel() {
         return  myMapPanel;
     }
+
 
     public void setMapClickedListener(final Consumer<GeoPosition> theListener) {
         myMapPanel.setMyMapClickListener(theListener);
     }
 
-    public void mapClicked(GeoPosition theLocation) {
-
-        myRoutePlanner.addPoint(theLocation);
-
-        String currentText = "";
-
-
-        if (myRoutePlanner.getMyStartPoint() != null) {
-
-            currentText += "Start Position:\n";
-            currentText += myRoutePlanner.getMyStartPoint().getLatitude() + "\n\n";
-        }
-
-        if (myRoutePlanner.getMyEndPoint() != null) {
-
-            currentText += "End Position:\n";
-            currentText += myRoutePlanner.getMyEndPoint().getLongitude();
-        }
-
-        mySafetyPanel.updateLog(currentText);
+    public void setWaypoints(final GeoPosition theStart, final GeoPosition theEnd) {
+        myMapPanel.setWaypoints(theStart, theEnd);
     }
 
     public void updateSafetyLog(final String theText) {
@@ -126,6 +114,18 @@ public class PlannerDashboard extends JFrame  {
 
     public void addSimulateConditionsListener(final ActionListener theListener) {
         myControlPanel.getMySimulateConditionsButton().addActionListener(theListener);
+    }
+
+    public void addClearListener(final ActionListener theListener) {
+        myControlPanel.getMyClear().addActionListener(theListener);
+    }
+
+    public void clearMap(){
+        myMapPanel.clearAll();
+    }
+
+    public void setRoutePainter(final RoutePainter theRoutePainter) {
+        myMapPanel.setRoutePainter(theRoutePainter);
     }
 
 

@@ -1,11 +1,12 @@
 package controller;
 
-import view.MapLoader;
+import model.MapLoader;
 import view.PlannerDashboard;
-import view.MapGraph;
-import view.RoutePlanner;
+import model.MapGraph;
+import model.RoutePlanner;
 
 import javax.swing.*;
+
 
 public class CarPlannerApp {
     public static void main(String[] args) {
@@ -22,6 +23,7 @@ public class CarPlannerApp {
         RoutePlanner routePlanner = new RoutePlanner(graph);
         PlannerDashboard myDashboard = new PlannerDashboard();
         CarPlannerController carPlannerController = new CarPlannerController(myDashboard, routePlanner);
+
         myDashboard.setVisible(true);
     });
     }

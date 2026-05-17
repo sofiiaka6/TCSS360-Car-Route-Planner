@@ -1,4 +1,4 @@
-package view;
+package model;
 
 import java.beans.PropertyChangeSupport;
 import java.sql.Connection;

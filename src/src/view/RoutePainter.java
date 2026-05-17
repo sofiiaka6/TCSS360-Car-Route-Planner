@@ -2,18 +2,12 @@ package view;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.painter.Painter;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.util.List;
-import org.jxmapviewer.painter.Painter;
 
 
 public class RoutePainter implements Painter<JXMapViewer> {
@@ -28,27 +22,27 @@ public class RoutePainter implements Painter<JXMapViewer> {
         myColor = theColor;
     }
     @Override
-    public void paint(Graphics2D theG, JXMapViewer theMap, int theWidth, int theHeight) {
+    public void paint(Graphics2D theGraphics, JXMapViewer theMap, int theWidth, int theHeight) {
 
-        theG = (Graphics2D)  theG.create();
+        theGraphics = (Graphics2D)  theGraphics.create();
 
         Rectangle rect = new Rectangle(theMap.getViewportBounds());
-        theG.translate(-rect.getX(), -rect.getY());
+        theGraphics.translate(-rect.getX(), -rect.getY());
 
-            theG.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        theGraphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            //drawing
-            theG.setColor(Color.BLACK);
-            theG.setStroke(new BasicStroke(4));
+        //drawing
+        theGraphics.setColor(Color.BLACK);
+        theGraphics.setStroke(new BasicStroke(4));
 
-            drawRoute(theG, theMap);
+        drawRoute(theGraphics, theMap);
 
-            theG.setColor(myColor);
-            theG.setStroke(new BasicStroke(2));
+        theGraphics.setColor(myColor);
+        theGraphics.setStroke(new BasicStroke(2));
 
-            drawRoute(theG, theMap);
+        drawRoute(theGraphics, theMap);
 
-            theG.dispose();
+        theGraphics.dispose();
 
     }
 
@@ -76,4 +70,5 @@ public class RoutePainter implements Painter<JXMapViewer> {
 
         }
     }
+
 }

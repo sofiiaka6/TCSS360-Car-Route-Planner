@@ -1,4 +1,4 @@
-package view;
+package model;
 
 import java.util.*;
 
@@ -48,6 +48,23 @@ public class MapGraph {
             // EnvironmentSimulator should handle the actual logic
             // this just triggers a refresh
         }
+    }
+
+    public Intersection getNearestIntersection(final double theLat, final double theLon) {
+        Intersection closest = null;
+        double minDistance = Double.MAX_VALUE;
+
+        for (Intersection intersection : myIntersections) {
+            double dLat = intersection.getX() - theLat;
+            double dLon = intersection.getY() - theLon;
+            double distance = Math.sqrt(dLat * dLat + dLon * dLon);
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                closest = intersection;
+            }
+        }
+        return closest;
     }
 
 //    // Fallback hardcoded map if API is unavailable

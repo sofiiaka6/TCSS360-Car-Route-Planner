@@ -5,25 +5,33 @@ import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.*;
 import org.jxmapviewer.OSMTileFactoryInfo;
+import org.jxmapviewer.painter.CompoundPainter;
 
 import javax.swing.*;
 import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class MapPanel extends JPanel {
 
-    private view.PlannerDashboard myPlannerDashboard;
     private JXMapViewer myMapViewer;
-     private RoutePainter myRoutePainter;
+    private RoutePainter myRoutePainter;
+
     //takes an input and does something but returns nothing
     private Consumer<GeoPosition> myMapClickListener;
+    private WaypointPainter<DefaultWaypoint> myWaypointPainter = new WaypointPainter<>();
+    private Set<DefaultWaypoint>  myWaypoints = new HashSet<>();
 
-    public MapPanel(view.PlannerDashboard thePlannerDashboard) {
 
-        myPlannerDashboard = thePlannerDashboard;
+    private GeoPosition myStartPoint;
+    private GeoPosition myEndPoint;
+
+    public MapPanel() {
+
         setLayout(new BorderLayout());
         myMapViewer = new JXMapViewer();
 
@@ -44,8 +52,8 @@ public class MapPanel extends JPanel {
 
         //can adjust the map's zoom based on how big of an area we want to cover
 
-                myMapViewer.setAddressLocation(tacoma);
-                myMapViewer.setZoom(5);
+        myMapViewer.setAddressLocation(tacoma);
+        myMapViewer.setZoom(5);
 
 
         MouseInputListener panListener = new PanMouseInputListener(myMapViewer);
@@ -78,6 +86,53 @@ public class MapPanel extends JPanel {
         });
     }
 
+    public void setWaypoints(final GeoPosition theStart, final  GeoPosition theEnd) {
+       myStartPoint = theStart;
+       myEndPoint = theEnd;
+
+        myWaypoints.clear();
+
+        if (theStart != null) {
+            myWaypoints.add(new DefaultWaypoint(theStart));
+        }
+        if (theEnd != null) {
+            myWaypoints.add(new DefaultWaypoint(theEnd));
+        }
+
+        myWaypointPainter.setWaypoints(myWaypoints);
+        updatePainters();
+        myMapViewer.repaint();
+
+    }
+
+    public void clearAll() {
+        myRoutePainter = null;
+        myStartPoint = null;
+        myEndPoint = null;
+
+        myWaypoints.clear();
+        myWaypointPainter.setWaypoints(myWaypoints);
+        updatePainters();
+        myMapViewer.repaint();
+    }
+
+    // Sets the route line painter and redraws
+    public void setRoutePainter(final RoutePainter theRoutePainter) {
+        myRoutePainter = theRoutePainter;
+        updatePainters();
+    }
+
+    // Combines waypoint pins and route line into one painter
+    public void updatePainters() {
+        CompoundPainter<JXMapViewer> compound = new CompoundPainter<>();
+        compound.addPainter(myWaypointPainter);
+        if (myRoutePainter != null) {
+            compound.addPainter(myRoutePainter);
+        }
+        myMapViewer.setOverlayPainter(compound);
+        myMapViewer.repaint();
+    }
+
     public JXMapViewer getMapViewer() {
         return myMapViewer;
     }
@@ -86,15 +141,6 @@ public class MapPanel extends JPanel {
         public void setMyMapClickListener ( final Consumer<GeoPosition> theListener){
             myMapClickListener = theListener;
         }
-
-
-    //public view.RoutePainter getRoutePainter() {
-//        return myRoutePainter;
-
-
-
-
-
 
 
 

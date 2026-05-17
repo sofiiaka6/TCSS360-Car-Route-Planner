@@ -1,7 +1,8 @@
-package view;
+package model;
 
 import java.util.ArrayList;
 import java.util.List;
+import model.MapGraph;
 
 public class SafetyChecker {
 
@@ -16,7 +17,7 @@ public class SafetyChecker {
     private MapGraph myGraph;
     private List<String> myHazards;
 
-    public SafetyChecker(MapGraph theGraph) {
+    public SafetyChecker(MapGraph theGraph, RoutePlanner theRoutePlanner) {
         myGraph = theGraph;
         myPlannedRoads = new ArrayList<>();
         myPlannedIntersections = new ArrayList<>();
