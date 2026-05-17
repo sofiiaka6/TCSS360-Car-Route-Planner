@@ -28,15 +28,15 @@ public class ControlPanel {
 
     }
 
-    public JButton getMySimulateConditionsButton() {
+    public JButton getSimulateConditions() {
         return mySimulateConditionsButton;
     }
 
-    public JButton getMyGetDirections() {
+    public JButton getGetDirections() {
         return myGetDirections;
     }
 
-    public JButton getMyClear() {
+    public JButton getClear() {
         return myClear;
     }
 

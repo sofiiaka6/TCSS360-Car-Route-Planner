@@ -36,9 +36,9 @@ public class PlannerDashboard extends JFrame  {
         topControlPanel.setLayout(new BoxLayout(topControlPanel, BoxLayout.Y_AXIS));
 
 
-        topControlPanel.add(myControlPanel.getMySimulateConditionsButton());
-        topControlPanel.add(myControlPanel.getMyGetDirections());
-        topControlPanel.add(myControlPanel.getMyClear());
+        topControlPanel.add(myControlPanel.getSimulateConditions());
+        topControlPanel.add(myControlPanel.getGetDirections());
+        topControlPanel.add(myControlPanel.getClear());
 
         // Main Panels
 
@@ -64,12 +64,6 @@ public class PlannerDashboard extends JFrame  {
     }
 
 
-
-    public MapPanel getMapPanel() {
-        return  myMapPanel;
-    }
-
-
     public void setMapClickedListener(final Consumer<GeoPosition> theListener) {
         myMapPanel.setMyMapClickListener(theListener);
     }
@@ -83,7 +77,7 @@ public class PlannerDashboard extends JFrame  {
     }
 
     public void enabledGetDirections(final boolean theEnabled) {
-        myControlPanel.getMyGetDirections().setEnabled(theEnabled);
+        myControlPanel.getGetDirections().setEnabled(theEnabled);
     }
 
     //Listeners
@@ -108,16 +102,16 @@ public class PlannerDashboard extends JFrame  {
     }
 
     public void addPlanRouteListener(final ActionListener theListener) {
-        myControlPanel.getMyGetDirections().addActionListener(theListener);
+        myControlPanel.getGetDirections().addActionListener(theListener);
     }
 
 
     public void addSimulateConditionsListener(final ActionListener theListener) {
-        myControlPanel.getMySimulateConditionsButton().addActionListener(theListener);
+        myControlPanel.getSimulateConditions().addActionListener(theListener);
     }
 
     public void addClearListener(final ActionListener theListener) {
-        myControlPanel.getMyClear().addActionListener(theListener);
+        myControlPanel.getClear().addActionListener(theListener);
     }
 
     public void clearMap(){
