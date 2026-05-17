@@ -6,6 +6,6 @@ Sofiia Kabaldina
 
 Abby - This week I had trouble understanding how our OSM will tie into our code, but after looking into it further, I understand a bit more. 
 Chene - 
-Sofiia - During the second iteration of the project, we had issues figuring out the backend code without having a clear idea of how the front-end would handle everything. 
-To manage this, we split the work so that Abby and I focused on the backend classes, while Chene worked on the front-end GUI and API integration.
+Sofiia - This iteration, it was challenging to connect the weather and traffic simulation to the map since there is currently no way to test it. 
+I also had trouble understanding how to plan a route when the user does not click exactly on a road node, but instead clicks somewhere on a building, and how to find the nearest node.
 
