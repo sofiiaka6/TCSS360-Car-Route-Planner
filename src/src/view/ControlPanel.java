@@ -1,30 +1,34 @@
 package view;
 
 import javax.swing.*;
-import java.awt.event.ActionListener;
 
 public class ControlPanel {
 
-    private final JButton myPlanRouteButton;
-
+    private final JButton myGetDirections;
     private final JButton mySimulateConditionsButton;
+    private final JButton myClear;
 
     public ControlPanel() {
 
-        myPlanRouteButton = new JButton("Plan Route");
+        myGetDirections = new JButton("Directions");
 
         //enable once start and end is selected
-        myPlanRouteButton.setEnabled(false);
+        myGetDirections.setEnabled(false);
         mySimulateConditionsButton = new JButton("Simulate Conditions");
-
+        myClear = new JButton("Clear");
     }
 
-    public JButton getMySimulateConditionsButton() {
+    public JButton getSimulateConditions() {
         return mySimulateConditionsButton;
     }
 
-    public JButton getMyPlanRouteButton() {
-        return myPlanRouteButton;
+    public JButton getGetDirections() {
+        return myGetDirections;
     }
+
+    public JButton getClear() {
+        return myClear;
+    }
+
 
 }

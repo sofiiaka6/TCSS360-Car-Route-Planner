@@ -5,6 +5,9 @@ import java.beans.PropertyChangeSupport;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class DatabaseManager {
 
@@ -23,7 +26,10 @@ public class DatabaseManager {
             myDatabaseURL = "jdbc:sqlite:myRoutes.db";
             //opens database if it exists or makes a new one named myRoutes
             myConnection = DriverManager.getConnection(myDatabaseURL);
-            //exception if driver is not installed
+            //create table if it doesn't exist
+            try (var stmt = myConnection.createStatement()) {
+                stmt.execute(createTable());
+            }
         } catch (ClassNotFoundException e) {
             e.printStackTrace();
         }
@@ -34,20 +40,52 @@ public class DatabaseManager {
         return myConnection;
     }
 
+    private static String createTable() {
+        //SQL statement for creating a new table
+        var sql = "CREATE TABLE IF NOT EXISTS routes ("
+                + "	ID INTEGER PRIMARY KEY,"
+                + "	Start VARCHAR(20),"
+                + "	End VARCHAR(20), "
+                + " Distance DECIMAL, "
+                + " Duration TIME, "
+                + " Hazards TEXT "
+                + ");";
+        return sql;
+    }
+
     //saveRoute(record: RouteRecord): void
-    public void saveRoute() {
-        //update routes table by adding new data
-        //INSERT INTO routes VALUES (RouteRecord);
+    public void saveRoute(final RouteRecord theRoute) {
 
-//        myChanges.firePropertyChange("saveRoute", , );
+        //? are placeholders
+        //SQL statement
+        String sql = "INSERT INTO routes (ID, Start, End, Distance, Duration, Hazards) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
 
+
+        try {
+            //sends statement to database
+            var statement = myConnection.prepareStatement(sql);
+            //fills in the placeholders
+            statement.setInt(1, theRoute.getMyID());
+            statement.setString(2, theRoute.getMyStartLabel());
+            statement.setString(3, theRoute.getMyEndLabel());
+            statement.setDouble(4, theRoute.getMyDistance());
+            statement.setDouble(5, theRoute.getMyDuration());
+            statement.setString(6, theRoute.getMyHazards().toString());
+            //executes statement
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        //myChanges.firePropertyChange("saveRoute", , );
     }
 
     //+ loadAllRoutes(): List
     public void loadAllRoutes() {
         //SELECT * FROM routes;
 
-//        myChanges.firePropertyChange("loadRoute", , );
+        //myChanges.firePropertyChange("loadRoute", , );
     }
 
     //+ getHazardsByRouteId(id: int): List

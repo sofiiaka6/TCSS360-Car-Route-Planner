@@ -31,22 +31,23 @@ public class PlannerDashboard extends JFrame  {
         setJMenuBar(myMenuBar);
 
         // Control Panel
-        JPanel topControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        JPanel topControlPanel = new JPanel();
+        topControlPanel.setLayout(new BoxLayout(topControlPanel, BoxLayout.Y_AXIS));
 
-        topControlPanel.add(myControlPanel.getMyPlanRouteButton());
-        topControlPanel.add(myControlPanel.getMySimulateConditionsButton());
+
+        topControlPanel.add(myControlPanel.getSimulateConditions());
+        topControlPanel.add(myControlPanel.getGetDirections());
+        topControlPanel.add(myControlPanel.getClear());
 
         // Main Panels
 
-        myMapPanel = new view.MapPanel(this);
+        myMapPanel = new MapPanel();
         mySafetyPanel = new view.SafetyPanel();
         mySimulationPanel = new SimulationPanel(this);
-        myMapPanel = new MapPanel(this);
-
 
         setLayout(new BorderLayout());
 
-        add(topControlPanel, BorderLayout.NORTH);
+        add(topControlPanel, BorderLayout.WEST);
         add(myMapPanel, BorderLayout.CENTER);
         add(mySafetyPanel, BorderLayout.SOUTH);
 
@@ -61,12 +62,9 @@ public class PlannerDashboard extends JFrame  {
         setResizable(false);
 
     }
+
     public MapPanel getMapPanel() {
         return  myMapPanel;
-    }
-
-    public void setMapClickedListener(final Consumer<GeoPosition> theListener) {
-        myMapPanel.setMyMapClickListener(theListener);
     }
 
     public void mapClicked(GeoPosition theLocation) {
@@ -91,12 +89,20 @@ public class PlannerDashboard extends JFrame  {
         mySafetyPanel.updateLog(currentText);
     }
 
+    public void setMapClickedListener(final Consumer<GeoPosition> theListener) {
+        myMapPanel.setMyMapClickListener(theListener);
+    }
+
+    public void setWaypoints(final GeoPosition theStart, final GeoPosition theEnd) {
+        myMapPanel.setWaypoints(theStart, theEnd);
+    }
+
     public void updateSafetyLog(final String theText) {
         mySafetyPanel.updateLog(theText);
     }
 
-    public void enabledPlanRoute(final boolean theEnabled) {
-        myControlPanel.getMyPlanRouteButton().setEnabled(theEnabled);
+    public void enabledGetDirections(final boolean theEnabled) {
+        myControlPanel.getGetDirections().setEnabled(theEnabled);
     }
 
     //Listeners
@@ -121,12 +127,15 @@ public class PlannerDashboard extends JFrame  {
     }
 
     public void addPlanRouteListener(final ActionListener theListener) {
-        myControlPanel.getMyPlanRouteButton().addActionListener(theListener);
+        myControlPanel.getGetDirections().addActionListener(theListener);
     }
 
-
     public void addSimulateConditionsListener(final ActionListener theListener) {
-        myControlPanel.getMySimulateConditionsButton().addActionListener(theListener);
+        myControlPanel.getSimulateConditions().addActionListener(theListener);
+    }
+
+    public void addClearListener(final ActionListener theListener) {
+        myControlPanel.getClear().addActionListener(theListener);
     }
 
     public SimulationPanel getSimulationPanel() {
@@ -135,6 +144,14 @@ public class PlannerDashboard extends JFrame  {
 
     public void showSimulationPanel() {
         mySimulationPanel.setVisible(true);
+    }
+
+    public void clearMap(){
+        myMapPanel.clearAll();
+    }
+
+    public void setRoutePainter(final RoutePainter theRoutePainter) {
+        myMapPanel.setRoutePainter(theRoutePainter);
     }
 
 }
