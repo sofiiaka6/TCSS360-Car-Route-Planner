@@ -5,6 +5,7 @@ import org.jxmapviewer.viewer.GeoPosition;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.util.function.Consumer;
 
 
 public class PlannerDashboard extends JFrame  {
@@ -15,8 +16,9 @@ public class PlannerDashboard extends JFrame  {
     private MenuBar myMenuBar;
     private ControlPanel myControlPanel;
     private SafetyPanel mySafetyPanel;
+    private SimulationPanel mySimulationPanel;
 
-    public PlannerDashboard(model.MapGraph theGraph) {
+    public PlannerDashboard() {
 
         setTitle("Self-Driving Car Route Planner and Safety Checker");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -29,15 +31,18 @@ public class PlannerDashboard extends JFrame  {
         setJMenuBar(myMenuBar);
 
         // Control Panel
-        JPanel topControlPanel = new JPanel();
+        JPanel topControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
 
         topControlPanel.add(myControlPanel.getMyPlanRouteButton());
         topControlPanel.add(myControlPanel.getMySimulateConditionsButton());
 
         // Main Panels
 
+        myMapPanel = new view.MapPanel(this);
+        mySafetyPanel = new view.SafetyPanel();
+        mySimulationPanel = new SimulationPanel(this);
         myMapPanel = new MapPanel(this);
-        mySafetyPanel = new SafetyPanel();
+
 
         setLayout(new BorderLayout());
 
@@ -60,6 +65,9 @@ public class PlannerDashboard extends JFrame  {
         return  myMapPanel;
     }
 
+    public void setMapClickedListener(final Consumer<GeoPosition> theListener) {
+        myMapPanel.setMyMapClickListener(theListener);
+    }
 
     public void mapClicked(GeoPosition theLocation) {
 
@@ -121,6 +129,13 @@ public class PlannerDashboard extends JFrame  {
         myControlPanel.getMySimulateConditionsButton().addActionListener(theListener);
     }
 
+    public SimulationPanel getSimulationPanel() {
+        return mySimulationPanel;
+    }
+
+    public void showSimulationPanel() {
+        mySimulationPanel.setVisible(true);
+    }
 
 }
 

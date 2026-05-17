@@ -1,6 +1,9 @@
 package model;
 
 import org.w3c.dom.*;
+import model.Intersection;
+import model.Road;
+
 import javax.xml.parsers.*;
 import java.io.*;
 import java.util.*;
@@ -117,7 +120,7 @@ public class MapLoader {
     // Speed defaults by road type
     private static int getDefaultSpeed(String theRoadType) {
         switch (theRoadType) {
-            case "highway":      return 65;
+            case "trunk":        return 65;
             case "primary":      return 45;
             case "secondary":    return 35;
             case "residential":  return 25;

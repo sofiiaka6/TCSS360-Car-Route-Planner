@@ -1,10 +1,13 @@
 package view;
 
+import javax.swing.SwingUtilities;
 import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.*;
 import org.jxmapviewer.OSMTileFactoryInfo;
 
 import javax.swing.*;
+import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -12,13 +15,13 @@ import java.util.function.Consumer;
 
 public class MapPanel extends JPanel {
 
-    private PlannerDashboard myPlannerDashboard;
+    private view.PlannerDashboard myPlannerDashboard;
     private JXMapViewer myMapViewer;
-    private RoutePainter myRoutePainter;
+     private RoutePainter myRoutePainter;
     //takes an input and does something but returns nothing
     private Consumer<GeoPosition> myMapClickListener;
 
-    public MapPanel(PlannerDashboard thePlannerDashboard) {
+    public MapPanel(view.PlannerDashboard thePlannerDashboard) {
 
         myPlannerDashboard = thePlannerDashboard;
         setLayout(new BorderLayout());
@@ -27,39 +30,54 @@ public class MapPanel extends JPanel {
 
         // OpenStreetMap tiles
         TileFactoryInfo info = new OSMTileFactoryInfo("OpenStreetMap",
-                  "https://tile.openstreetmap.org");
+                "https://tile.openstreetmap.org");
 
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         myMapViewer.setTileFactory(tileFactory);
         //copy coordinates from openstreetmap City:Tacoma
         // need to change it so that we can load from a database instead
-        GeoPosition geoCity = new GeoPosition(47.24947, -122.45750);
-        myMapViewer.setAddressLocation(geoCity);
+        GeoPosition tacoma = new GeoPosition(47.24947, -122.45750);
 
-        //can adjust the map's zoom based on how big of an area we want to cover
-        myMapViewer.setZoom(3);
 
         setLayout(new BorderLayout());
         add(myMapViewer, BorderLayout.CENTER);
-
 
         //route painter
         myRoutePainter = new RoutePainter();
         //  myMapViewer.setOverlayPainter(myRoutePainter);
 
 
+        //can adjust the map's zoom based on how big of an area we want to cover
+
+                myMapViewer.setAddressLocation(tacoma);
+                myMapViewer.setZoom(5);
+
+
+        MouseInputListener panListener = new PanMouseInputListener(myMapViewer);
+        myMapViewer.addMouseListener(panListener);
+        myMapViewer.addMouseMotionListener(panListener);
+
+
         myMapViewer.addMouseListener(new MouseAdapter() {
 
-            public void mouseClicked(MouseEvent theEvent) {
-                GeoPosition clickedPosition =
-                        myMapViewer.convertPointToGeoPosition(theEvent.getPoint());
+            @Override
+            public void mouseClicked(MouseEvent e) {
 
-                System.out.println("Click" + theEvent.getPoint());
-                System.out.println("Geo:" + clickedPosition);
+                if (SwingUtilities.isLeftMouseButton(e)
+                        && e.getClickCount() == 1) {
 
+                    GeoPosition clickedPosition =
+                            myMapViewer.convertPointToGeoPosition(e.getPoint());
 
-                if(myMapClickListener != null) {
-                    myMapClickListener.accept(clickedPosition);
+                    System.out.println("Latitude: "
+                            + clickedPosition.getLatitude());
+
+                    System.out.println("Longitude: "
+                            + clickedPosition.getLongitude());
+
+                    if (myMapClickListener != null) {
+                        myMapClickListener.accept(clickedPosition);
+                    }
                 }
             }
         });
@@ -69,14 +87,59 @@ public class MapPanel extends JPanel {
         return myMapViewer;
     }
 
-    public RoutePainter getRoutePainter() {
-        return myRoutePainter;
+
+        public void setMyMapClickListener ( final Consumer<GeoPosition> theListener){
+            myMapClickListener = theListener;
+        }
+
+
+    //public view.RoutePainter getRoutePainter() {
+//        return myRoutePainter;
+
+
+
+
+
+
+
+
+
+
+//        private GeoPosition viewportPixelToGeo(final Point thePoint) {
+//
+//        Rectangle viewport = new Rectangle(thePoint);
+//
+//        if (viewport == null) {
+//            return null;
+//        }
+//
+//            // Absolute pixel position in the full tile map
+//            int absX = viewport.x + thePoint.x;
+//            int absY = viewport.y + thePoint.y;
+//
+//            TileFactory tf = myMapViewer.getTileFactory();
+//            TileFactoryInfo tfi = tf.getInfo();
+//            int zoom = myMapViewer.getZoom();
+//            int zoomLevel = tfi.getMaximumZoomLevel() - zoom;
+//
+//            // Total map size in pixels at this zoom level
+//            int mapSize = tfi.getMapWidthInTilesAtZoom(zoomLevel) * tfi.getTileSize(zoomLevel);
+//
+//            // Web Mercator projection: pixel -> longitude
+//            double lon = (absX / (double) mapSize) * 360.0 - 180.0;
+//
+//            // Web Mercator projection: pixel -> latitude
+//            double n = Math.PI - (2.0 * Math.PI * absY) / mapSize;
+//            double lat = Math.toDegrees(Math.atan(Math.sinh(n)));
+//
+//            return new GeoPosition(lat, lon);
+//        }
+
+//    }
+
+
     }
 
-    public void setMyMapClickListener(final Consumer<GeoPosition> theListener) {
-        this.myMapClickListener = theListener;
-    }
-}
 
 
 

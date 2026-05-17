@@ -1,22 +1,32 @@
 package model;
 
-
 import org.jxmapviewer.viewer.GeoPosition;
 
 import java.util.*;
 
+import model.AbstractModel;
+import org.jxmapviewer.viewer.GeoPosition;
+import model.SafetyChecker;
+import model.MapGraph;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.beans.PropertyChangeSupport;
+
 // CONNECT TO ROUTEPAINTER
 //USES ALGORITHM
-public class RoutePlanner extends model.AbstractModel {
+public class RoutePlanner extends AbstractModel {
     private GeoPosition myStartPoint;
     private GeoPosition myEndPoint;
     private MapGraph myMapGraph;
     private SafetyChecker mySafetyChecker;
 
-    public RoutePlanner(MapGraph theGraph) {
+    public RoutePlanner(model.MapGraph theGraph) {
         myMapGraph = theGraph;
         mySafetyChecker = new SafetyChecker(theGraph, this);
     }
+
 
     public void addPoint(final GeoPosition thePoint) {
         GeoPosition oldStartPoint = myStartPoint;
@@ -74,11 +84,11 @@ public class RoutePlanner extends model.AbstractModel {
     //-distance
     //-time
 
-
     //algorithm A*
     //f = g + h
     //g = travel time from start
     //h = estimated time to end (straight line estimation)
+
 
     public List<Road> findRoute(final Intersection theStart, final Intersection theEnd) {
 

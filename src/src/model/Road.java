@@ -1,5 +1,8 @@
 package model;
 
+import model.Environment;
+import model.Intersection;
+
 public class Road {
 
     private Intersection myStart;
