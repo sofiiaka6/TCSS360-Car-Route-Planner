@@ -62,7 +62,6 @@ public class DatabaseManager {
         String sql = "INSERT INTO routes (ID, Start, End, Distance, Duration, Hazards) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
-
         try {
             //sends statement to database
             var statement = myConnection.prepareStatement(sql);

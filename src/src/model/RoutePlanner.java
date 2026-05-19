@@ -69,6 +69,12 @@ public class RoutePlanner extends AbstractModel {
 
         System.out.println("Calculating route from " + myStartPoint + " to " + myEndPoint);
 
+
+        final GeoPosition oldStartPoint = myStartPoint;
+        myChanges.firePropertyChange("routeStart", oldStartPoint, myStartPoint);
+        final GeoPosition oldEndPoint = myEndPoint;
+        myChanges.firePropertyChange("routeEnd", oldEndPoint, myEndPoint);
+
         // Snap clicked GeoPositions to nearest real intersections in the graph
         final Intersection start = myMapGraph.getNearestIntersection(
                 myStartPoint.getLatitude(), myStartPoint.getLongitude());
@@ -90,13 +96,13 @@ public class RoutePlanner extends AbstractModel {
             return;
         }
 
-//        // Check safety and use alternative if unsafe
-//        if (!mySafetyChecker.isRouteSafe()) {
-//            List<Road> alternative = mySafetyChecker.suggestAlternative();
-//            if (alternative != null && !alternative.isEmpty()) {
-//                path = alternative;
-//            }
-//        }
+        // Check safety and use alternative if unsafe
+        if (!mySafetyChecker.isRouteSafe()) {
+            List<Road> alternative = mySafetyChecker.suggestAlternative();
+            if (alternative != null && !alternative.isEmpty()) {
+                path = alternative;
+            }
+        }
 
         // Convert road list to GeoPositions for RoutePainter
         myCalculatedRoute = convertPathToGeoPositions(path);
