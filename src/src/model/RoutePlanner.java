@@ -187,7 +187,7 @@ public class RoutePlanner extends AbstractModel {
                     //put new higher gScore into HashMap for next intersection
                     gScore.put(next, tentGScore);
                     //add next as a new Node to be explored
-                    toExplore.add(new Node((next), estimatedTime(next, theEnd)));
+                    toExplore.add(new Node((next), tentGScore + estimatedTime(next, theEnd)));
                     //this is for walkBack, makes it easier to track what Road was taken at an Intersection
                     roadTaken.put(next, road);
                 }

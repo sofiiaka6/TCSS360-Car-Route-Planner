@@ -48,10 +48,12 @@ public class MapLoader {
 //            }
 
             nodeMap.put(id, intersection);
-            theGraph.addIntersection(intersection);
         }
 
         // Second pass — build roads from ways
+        Set<String> roadNodeIds = new HashSet<>();
+        List<Road> pendingRoads = new ArrayList<>();
+
         NodeList roadWays = doc.getElementsByTagName("way");
 
         for (int i = 0; i < roadWays.getLength(); i++) {
@@ -84,25 +86,38 @@ public class MapLoader {
 
             // Create roads between consecutive nodes
             for (int j = 0; j < intersectionIds.size() - 1; j++) {
-                Intersection startPoint = nodeMap.get(intersectionIds.get(j));
-                Intersection endPoint = nodeMap.get(intersectionIds.get(j + 1));
+                String startId = intersectionIds.get(j);
+                String endId = intersectionIds.get(j + 1);
+                Intersection startPoint = nodeMap.get(startId);
+                Intersection endPoint = nodeMap.get(endId);
 
                 if (startPoint == null || endPoint == null) continue;
+
+                roadNodeIds.add(startId);
+                roadNodeIds.add(endId);
 
                 double distanceInMiles = calculateDistanceMiles(
                         startPoint.getX(), startPoint.getY(),
                         endPoint.getX(),   endPoint.getY()
                 );
 
-                theGraph.addRoad(new Road(startPoint, endPoint, distanceInMiles, speedLimit));
+                pendingRoads.add(new Road(startPoint, endPoint, distanceInMiles, speedLimit));
                 if (!isOneWay) {
                     // add reverse direction too for two-way roads
-                    theGraph.addRoad(new Road(endPoint, startPoint, distanceInMiles, speedLimit));
+                    pendingRoads.add(new Road(endPoint, startPoint, distanceInMiles, speedLimit));
                 }
             }
         }
 
-        System.out.println("Loaded " + nodeMap.size() + " intersections from " + theFilename);
+        for (String id :roadNodeIds) {
+            theGraph.addIntersection(nodeMap.get(id));
+        }
+
+        for (Road road : pendingRoads) {
+            theGraph.addRoad(road);
+        }
+
+        System.out.println("Loaded " + roadNodeIds.size() + " road intersections from " + theFilename);
     }
 
     // Helper — get a tag value from an OpenSourceMap element
