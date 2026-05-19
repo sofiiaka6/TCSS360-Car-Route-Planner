@@ -1,9 +1,8 @@
 package controller;
 
-import model.MapLoader;
+import model.RoutePlanner;
 import view.PlannerDashboard;
 import model.MapGraph;
-import view.RoutePlanner;
 
 import javax.swing.*;
 

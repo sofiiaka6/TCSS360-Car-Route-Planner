@@ -21,10 +21,11 @@ public class RoutePlanner extends AbstractModel {
     private GeoPosition myEndPoint;
     private MapGraph myMapGraph;
     private SafetyChecker mySafetyChecker;
+    private List<GeoPosition> myCalculatedRoute = new ArrayList<>();
 
     public RoutePlanner(model.MapGraph theGraph) {
         myMapGraph = theGraph;
-        mySafetyChecker = new SafetyChecker(theGraph, this);
+        mySafetyChecker = new SafetyChecker(theGraph,this);
     }
 
 
@@ -40,7 +41,7 @@ public class RoutePlanner extends AbstractModel {
             myStartPoint = thePoint;
             myEndPoint = null;
         }
-        myChanges.firePropertyChange("routeUpdated", null, null);
+        myChanges.firePropertyChange("routeUpdated", false, true);
     }
 
     public GeoPosition getMyStartPoint() {
@@ -51,31 +52,55 @@ public class RoutePlanner extends AbstractModel {
         return myEndPoint;
     }
 
+    public void clearPoints() {
+        myStartPoint = null;
+        myEndPoint = null;
+        myChanges.firePropertyChange("routeUpdated", true, false);
+    }
+
     public boolean routeSelected() {
         return myStartPoint != null && myEndPoint != null;
     }
 
     public void calculateRoute() {
-        if (routeSelected()) {
-            System.out.println("Calculating route...");
-            final GeoPosition oldStartPoint = myStartPoint;
-            myChanges.firePropertyChange("routeStart", oldStartPoint, myStartPoint);
-            final GeoPosition oldEndPoint = myEndPoint;
-            myChanges.firePropertyChange("routeEnd", oldEndPoint, myEndPoint);
-
-            //connects GeoPosition to an Intersection
-            Intersection start = myMapGraph.getNearestIntersection(myStartPoint.getLatitude(), myStartPoint.getLongitude());
-            Intersection end = myMapGraph.getNearestIntersection(myEndPoint.getLatitude(), myEndPoint.getLongitude());
-
-            //algorithm
-            List<Road> path = findRoute(start, end);
-
-            //not safe, suggest alternative
-            if (!mySafetyChecker.isRouteSafe()) {
-                path = mySafetyChecker.suggestAlternative();
-            }
-            myChanges.firePropertyChange("routeCalculated", null, path);
+        if (!routeSelected()) {
+            return;
         }
+
+        System.out.println("Calculating route from " + myStartPoint + " to " + myEndPoint);
+
+        // Snap clicked GeoPositions to nearest real intersections in the graph
+        final Intersection start = myMapGraph.getNearestIntersection(
+                myStartPoint.getLatitude(), myStartPoint.getLongitude());
+        final Intersection end = myMapGraph.getNearestIntersection(
+                myEndPoint.getLatitude(), myEndPoint.getLongitude());
+
+        if (start == null || end == null) {
+            System.out.println("Could not snap points to intersections.");
+            myChanges.firePropertyChange("routeCalculated", null, false);
+            return;
+        }
+
+        // Run A* algorithm
+        List<Road> path = findRoute(start, end);
+
+        if (path.isEmpty()) {
+            System.out.println("No route found between selected points.");
+            myChanges.firePropertyChange("routeCalculated", null, false);
+            return;
+        }
+
+//        // Check safety and use alternative if unsafe
+//        if (!mySafetyChecker.isRouteSafe()) {
+//            List<Road> alternative = mySafetyChecker.suggestAlternative();
+//            if (alternative != null && !alternative.isEmpty()) {
+//                path = alternative;
+//            }
+//        }
+
+        // Convert road list to GeoPositions for RoutePainter
+        myCalculatedRoute = convertPathToGeoPositions(path);
+        myChanges.firePropertyChange("routeCalculated", null, true);
     }
 
     //algorithm will consider:
@@ -214,5 +239,31 @@ public class RoutePlanner extends AbstractModel {
             intersection = theIntersection;
             f = theF;
         }
+    }
+
+    private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
+        List<GeoPosition> positions = new ArrayList<>();
+
+        for (Road road : thePath) {
+            positions.add(new GeoPosition(
+                    road.getStart().getX(),
+                    road.getStart().getY()
+            ));
+        }
+
+        // Add the final endpoint
+        if (!thePath.isEmpty()) {
+            Road last = thePath.get(thePath.size() - 1);
+            positions.add(new GeoPosition(
+                    last.getEnd().getX(),
+                    last.getEnd().getY()
+            ));
+        }
+
+        return positions;
+    }
+
+    public List<GeoPosition> getCalculatedRoute() {
+        return myCalculatedRoute;
     }
 }

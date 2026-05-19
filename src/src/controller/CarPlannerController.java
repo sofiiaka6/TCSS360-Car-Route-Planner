@@ -1,16 +1,13 @@
 package controller;
-import model.Environment;
-import model.EnvironmentSimulator;
-import model.MapGraph;
-import model.Road;
-import view.RoutePlanner;
+import model.*;
+import view.*;
 import org.jxmapviewer.viewer.GeoPosition;
-import view.PlannerDashboard;
-import view.SimulationPanel;
 
 import javax.swing.*;
+import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.List;
 
 public class CarPlannerController implements PropertyChangeListener {
     //add all classes that need listeners
@@ -30,7 +27,7 @@ public class CarPlannerController implements PropertyChangeListener {
 
         myPlannerDashboard.getMapPanel().setMyMapClickListener(position -> {
             myPlannerDashboard.mapClicked(position);
-            myPlannerDashboard.enabledPlanRoute(myRoutePlanner.routeSelected());
+            myPlannerDashboard.enabledGetDirections(myRoutePlanner.routeSelected());
         });
         SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
         simPanel.addApplyListener(e -> applyConditions());
@@ -47,11 +44,12 @@ public class CarPlannerController implements PropertyChangeListener {
         addMenuBarListeners();
         addControlPanelListeners();
         addMapListener();
+        myPlannerDashboard.updateSafetyLog("Click on the map to set your starting point.");
     }
 
     private void exit() {
         int result = JOptionPane.showConfirmDialog(myPlannerDashboard,
-                "Are you sure you want to Exit?",
+                "Are you sure you want to exit?",
                 "Confirm", JOptionPane.YES_NO_OPTION);
         if (result == JOptionPane.YES_OPTION) {
             System.exit(0);
@@ -78,7 +76,6 @@ public class CarPlannerController implements PropertyChangeListener {
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
-
     private void about()  {
         String about = "Route-planning and safety-checking application for autonomous cars. \n" +
                 "The system will generate routes between user-specified points and simulate environmental conditions that may aﬀect route safety.";
@@ -98,7 +95,6 @@ public class CarPlannerController implements PropertyChangeListener {
                 "Instructions",
                 JOptionPane.INFORMATION_MESSAGE);
     }
-
 
     private void simulateConditions(){
         myPlannerDashboard.showSimulationPanel();
@@ -163,6 +159,7 @@ public class CarPlannerController implements PropertyChangeListener {
 
     private void onMapClicked(final GeoPosition thePosition) {
         myRoutePlanner.addPoint(thePosition);
+        myPlannerDashboard.setWaypoints(myRoutePlanner.getMyStartPoint(), myRoutePlanner.getMyEndPoint());
         updateStatusLog();
     }
 
@@ -193,11 +190,37 @@ public class CarPlannerController implements PropertyChangeListener {
     }
 
     private void planRoute() {
+        if(!myRoutePlanner.routeSelected()) {
+            JOptionPane.showMessageDialog(myPlannerDashboard, "Click a start and end point on the map first",
+                    "No points on map selectd", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        myPlannerDashboard.updateSafetyLog("Calculating route...");
         myRoutePlanner.calculateRoute();
-        myPlannerDashboard.updateSafetyLog("Route calculated. \n Start: "
-                + myRoutePlanner.getMyStartPoint()
-                + "/n End: " + myRoutePlanner.getMyEndPoint()
-                + "\n");
+    }
+
+    private void onRouteCalculated(final PropertyChangeEvent theEvent) {
+        final List<GeoPosition> route = myRoutePlanner.getCalculatedRoute();
+
+        if (route == null || route.isEmpty()) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "No route could be found between those two points.\n"
+                            + "Try clicking locations that are on or near roads.",
+                    "Route Not Found", JOptionPane.WARNING_MESSAGE);
+            myPlannerDashboard.updateSafetyLog(
+                    "No route found. Try different start/end points.");
+            return;
+        }
+
+        // Draw the route line on the map
+        final RoutePainter painter = new RoutePainter(route, new Color(37, 99, 235));
+        myPlannerDashboard.setRoutePainter(painter);
+
+        // Re-draw pins on top of the route line
+        myPlannerDashboard.setWaypoints(
+                myRoutePlanner.getMyStartPoint(),
+                myRoutePlanner.getMyEndPoint());
     }
 
     @Override
@@ -206,11 +229,11 @@ public class CarPlannerController implements PropertyChangeListener {
 
             case "routeUpdated":
                 final boolean routeReady = (Boolean) theEvent.getNewValue();
-                myPlannerDashboard.enabledPlanRoute(routeReady);
+                myPlannerDashboard.enabledGetDirections(routeReady);
                 break;
 
             case "routeCalculated":
-                // routepainter to draw the route on the map
+                onRouteCalculated(theEvent);
                 break;
 
             default:

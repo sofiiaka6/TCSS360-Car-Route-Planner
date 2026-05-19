@@ -9,6 +9,14 @@
     <artifactId>TCSS360-Car-Route-Planner</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+<!--    <build>-->
+<!--        <sourceDirectory>src/src</sourceDirectory>-->
+<!--        <resources>-->
+<!--            <resource>-->
+<!--                <directory>src/src/resources</directory>-->
+<!--            </resource>-->
+<!--        </resources>-->
+<!--    </build>-->
     <build>
         <sourceDirectory>src/src</sourceDirectory>
         <resources>
@@ -16,6 +24,16 @@
                 <directory>src/src/resources</directory>
             </resource>
         </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>25</source>
+                    <target>25</target>
+                </configuration>
+            </plugin>
+        </plugins>
     </build>
 
     <dependencies>

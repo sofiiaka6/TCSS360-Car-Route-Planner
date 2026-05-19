@@ -9,7 +9,7 @@ public class SafetyChecker {
     // Risk threshold — if average risk per road exceeds this, route is unsafe
     private static final double UNSAFE_RISK_THRESHOLD = 0.6;
 
-//    private List<Road> myPlannedRoute;
+    //    private List<Road> myPlannedRoute;
     private List<Road> myPlannedRoads;
     private List<Intersection> myPlannedIntersections;
     private MapGraph myGraph;
