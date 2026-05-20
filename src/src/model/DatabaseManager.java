@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class DatabaseManager {
 
     //Connection is a JDBC object that keeps the connection to SQLite
@@ -26,11 +25,13 @@ public class DatabaseManager {
             myDatabaseURL = "jdbc:sqlite:myRoutes.db";
             //opens database if it exists or makes a new one named myRoutes
             myConnection = DriverManager.getConnection(myDatabaseURL);
+
             //create table if it doesn't exist
             try (var stmt = myConnection.createStatement()) {
                 stmt.execute(createTable());
             }
         } catch (ClassNotFoundException e) {
+            //exception if driver is not installed
             e.printStackTrace();
         }
     }
@@ -61,7 +62,6 @@ public class DatabaseManager {
         String sql = "INSERT INTO routes (ID, Start, End, Distance, Duration, Hazards) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
-
         try {
             //sends statement to database
             var statement = myConnection.prepareStatement(sql);
@@ -79,6 +79,7 @@ public class DatabaseManager {
         }
 
         //myChanges.firePropertyChange("saveRoute", , );
+
     }
 
     //+ loadAllRoutes(): List
