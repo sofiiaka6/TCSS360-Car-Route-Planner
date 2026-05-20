@@ -7,6 +7,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CarPlannerController implements PropertyChangeListener {
@@ -151,19 +152,42 @@ public class CarPlannerController implements PropertyChangeListener {
     private void addControlPanelListeners(){
         myPlannerDashboard.addPlanRouteListener(theEvent -> planRoute());
         myPlannerDashboard.addSimulateConditionsListener(theEvent -> simulateConditions());
+        myPlannerDashboard.addClearListener(theEvent -> clearMap());
     }
 
-    private void addMapListener() {
+    public void addMapListener() {
         myPlannerDashboard.setMapClickedListener(this::onMapClicked);
     }
 
-    private void onMapClicked(final GeoPosition thePosition) {
-        myRoutePlanner.addPoint(thePosition);
-        myPlannerDashboard.setWaypoints(myRoutePlanner.getMyStartPoint(), myRoutePlanner.getMyEndPoint());
-        updateStatusLog();
-    }
 
-    private void updateStatusLog() {
+        public void onMapClicked(final GeoPosition thePosition) {
+
+
+        if (myRoutePlanner.getMyStartPoint() != null && myRoutePlanner.getMyEndPoint() != null) {
+            myPlannerDashboard.clearMap();
+        }
+            // snap clicked point to nearest road intersection
+            Intersection nearest =
+                    myGraph.getNearestIntersection(
+                            thePosition.getLatitude(),
+                            thePosition.getLongitude());
+
+            if (nearest == null) {
+                return;
+            }
+
+
+            myRoutePlanner.addPoint(thePosition);
+
+            myPlannerDashboard.setWaypoints(
+                    myRoutePlanner.getMyStartPoint(),
+                    myRoutePlanner.getMyEndPoint());
+
+            updateStatusLog();
+        }
+
+
+    public void updateStatusLog() {
         final StringBuilder sb = new StringBuilder();
 
         final GeoPosition start = myRoutePlanner.getMyStartPoint();
@@ -182,17 +206,17 @@ public class CarPlannerController implements PropertyChangeListener {
                 sb.append("\nEnd:\n");
                 sb.append(String.format("  Lat: %.5f  Lon: %.5f%n",
                         end.getLatitude(), end.getLongitude()));
-                sb.append("\nRoute ready — click 'Plan Route' to calculate.");
+                sb.append("\nRoute ready — click 'Directions' to calculate.");
             }
         }
 
         myPlannerDashboard.updateSafetyLog(sb.toString());
     }
 
-    private void planRoute() {
+    public void planRoute() {
         if(!myRoutePlanner.routeSelected()) {
             JOptionPane.showMessageDialog(myPlannerDashboard, "Click a start and end point on the map first",
-                    "No points on map selectd", JOptionPane.WARNING_MESSAGE);
+                    "No points on map selected", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -200,7 +224,11 @@ public class CarPlannerController implements PropertyChangeListener {
         myRoutePlanner.calculateRoute();
     }
 
-    private void onRouteCalculated(final PropertyChangeEvent theEvent) {
+    public void clearMap() {
+        myPlannerDashboard.clearMap();
+    }
+
+    public void onRouteCalculated(final PropertyChangeEvent theEvent) {
         final List<GeoPosition> route = myRoutePlanner.getCalculatedRoute();
 
         if (route == null || route.isEmpty()) {
@@ -213,8 +241,9 @@ public class CarPlannerController implements PropertyChangeListener {
             return;
         }
 
-        // Draw the route line on the map
-        final RoutePainter painter = new RoutePainter(route, new Color(37, 99, 235));
+        final RoutePainter painter =
+                new RoutePainter(route, new Color(37, 99, 235));
+
         myPlannerDashboard.setRoutePainter(painter);
 
         // Re-draw pins on top of the route line

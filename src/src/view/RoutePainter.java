@@ -24,6 +24,10 @@ public class RoutePainter implements Painter<JXMapViewer> {
     @Override
     public void paint(Graphics2D theGraphics, JXMapViewer theMap, int theWidth, int theHeight) {
 
+        if(myTrack == null || myTrack.size() < 2) {
+            return;
+        }
+
         theGraphics = (Graphics2D)  theGraphics.create();
 
         Rectangle rect = new Rectangle(theMap.getViewportBounds());
@@ -38,7 +42,7 @@ public class RoutePainter implements Painter<JXMapViewer> {
         drawRoute(theGraphics, theMap);
 
         theGraphics.setColor(myColor);
-        theGraphics.setStroke(new BasicStroke(2));
+        theGraphics.setStroke(new BasicStroke(5));
 
         drawRoute(theGraphics, theMap);
 

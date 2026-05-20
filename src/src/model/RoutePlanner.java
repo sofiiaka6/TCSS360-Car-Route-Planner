@@ -28,6 +28,7 @@ public class RoutePlanner extends AbstractModel {
         mySafetyChecker = new SafetyChecker(theGraph,this);
     }
 
+
     public void addPoint(final GeoPosition thePoint) {
         GeoPosition oldStartPoint = myStartPoint;
         GeoPosition oldEndPoint = myEndPoint;
@@ -68,6 +69,12 @@ public class RoutePlanner extends AbstractModel {
 
         System.out.println("Calculating route from " + myStartPoint + " to " + myEndPoint);
 
+
+        final GeoPosition oldStartPoint = myStartPoint;
+        myChanges.firePropertyChange("routeStart", oldStartPoint, myStartPoint);
+        final GeoPosition oldEndPoint = myEndPoint;
+        myChanges.firePropertyChange("routeEnd", oldEndPoint, myEndPoint);
+
         // Snap clicked GeoPositions to nearest real intersections in the graph
         final Intersection start = myMapGraph.getNearestIntersection(
                 myStartPoint.getLatitude(), myStartPoint.getLongitude());
@@ -89,13 +96,13 @@ public class RoutePlanner extends AbstractModel {
             return;
         }
 
-//        // Check safety and use alternative if unsafe
-//        if (!mySafetyChecker.isRouteSafe()) {
-//            List<Road> alternative = mySafetyChecker.suggestAlternative();
-//            if (alternative != null && !alternative.isEmpty()) {
-//                path = alternative;
-//            }
-//        }
+        // Check safety and use alternative if unsafe
+        if (!mySafetyChecker.isRouteSafe()) {
+            List<Road> alternative = mySafetyChecker.suggestAlternative();
+            if (alternative != null && !alternative.isEmpty()) {
+                path = alternative;
+            }
+        }
 
         // Convert road list to GeoPositions for RoutePainter
         myCalculatedRoute = convertPathToGeoPositions(path);
@@ -180,7 +187,7 @@ public class RoutePlanner extends AbstractModel {
                     //put new higher gScore into HashMap for next intersection
                     gScore.put(next, tentGScore);
                     //add next as a new Node to be explored
-                    toExplore.add(new Node((next), estimatedTime(next, theEnd)));
+                    toExplore.add(new Node((next), tentGScore + estimatedTime(next, theEnd)));
                     //this is for walkBack, makes it easier to track what Road was taken at an Intersection
                     roadTaken.put(next, road);
                 }
@@ -243,21 +250,35 @@ public class RoutePlanner extends AbstractModel {
     private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
         List<GeoPosition> positions = new ArrayList<>();
 
-        for (Road road : thePath) {
-            positions.add(new GeoPosition(
-                    road.getStart().getX(),
-                    road.getStart().getY()
-            ));
+        positions.add(myStartPoint);
+
+        if (thePath.isEmpty()) {
+            return positions;
         }
 
-        // Add the final endpoint
-        if (!thePath.isEmpty()) {
-            Road last = thePath.get(thePath.size() - 1);
+        positions.add(myStartPoint);
+
+        Intersection current = myMapGraph.getNearestIntersection(myStartPoint.getLatitude(), myStartPoint.getLongitude());
+
+        for (Road road : thePath) {
+            Intersection next = road.getOtherEnd(current);
             positions.add(new GeoPosition(
-                    last.getEnd().getX(),
-                    last.getEnd().getY()
+                    next.getX(),
+                    next.getY()
             ));
+            current = next;
         }
+
+//        // Add the final endpoint
+//        if (!thePath.isEmpty()) {
+//            Road last = thePath.get(thePath.size() - 1);
+//            positions.add(new GeoPosition(
+//                    last.getEnd().getX(),
+//                    last.getEnd().getY()
+//            ));
+//        }
+
+        positions.add(myEndPoint);
 
         return positions;
     }

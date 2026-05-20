@@ -35,9 +35,10 @@ public class Road {
     public Intersection getOtherEnd(Intersection thePrevIntersection) {
         if (thePrevIntersection.equals(myStart)) {
             return myEnd;
-        } else {
+        } else if (thePrevIntersection.equals(myEnd)) {
             return myStart;
         }
+        return null;
     }
 
     public double getDistanceInMiles() {

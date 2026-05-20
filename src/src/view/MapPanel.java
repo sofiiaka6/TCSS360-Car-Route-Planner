@@ -24,7 +24,7 @@ public class MapPanel extends JPanel {
     //takes an input and does something but returns nothing
     private Consumer<GeoPosition> myMapClickListener;
     private WaypointPainter<DefaultWaypoint> myWaypointPainter = new WaypointPainter<>();
-    private Set<DefaultWaypoint>  myWaypoints = new HashSet<>();
+    private Set<DefaultWaypoint> myWaypoints = new HashSet<>();
 
 
     private GeoPosition myStartPoint;
@@ -114,6 +114,7 @@ public class MapPanel extends JPanel {
         myWaypointPainter.setWaypoints(myWaypoints);
         updatePainters();
         myMapViewer.repaint();
+
     }
 
     // Sets the route line painter and redraws
