@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class DatabaseManager {
 
     //Connection is a JDBC object that keeps the connection to SQLite
@@ -26,11 +25,13 @@ public class DatabaseManager {
             myDatabaseURL = "jdbc:sqlite:myRoutes.db";
             //opens database if it exists or makes a new one named myRoutes
             myConnection = DriverManager.getConnection(myDatabaseURL);
+
             //create table if it doesn't exist
             try (var stmt = myConnection.createStatement()) {
                 stmt.execute(createTable());
             }
         } catch (ClassNotFoundException e) {
+            //exception if driver is not installed
             e.printStackTrace();
         }
     }
@@ -58,13 +59,12 @@ public class DatabaseManager {
 
         //? are placeholders
         //SQL statement
-        String sql = "INSERT INTO routes (ID, Start, End, Distance, Duration, Hazards) "
+        var sql = "INSERT INTO routes (ID, Start, End, Distance, Duration, Hazards) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
+        //sends statement to database
+        try (var statement = myConnection.prepareStatement(sql);){
 
-        try {
-            //sends statement to database
-            var statement = myConnection.prepareStatement(sql);
             //fills in the placeholders
             statement.setInt(1, theRoute.getMyID());
             statement.setString(2, theRoute.getMyStartLabel());
@@ -79,11 +79,35 @@ public class DatabaseManager {
         }
 
         //myChanges.firePropertyChange("saveRoute", , );
+
     }
 
     //+ loadAllRoutes(): List
     public void loadAllRoutes() {
         //SELECT * FROM routes;
+        var sql = "SELECT * FROM routes;";
+
+        try (var statement = myConnection.createStatement();
+             //result set
+             var rs = statement.executeQuery(sql)) {
+
+            //goes through each line in the table
+            while (rs.next()) {
+                //formatting
+                System.out.printf("%-5s%-20s%-20s%-12s%-12s%-30s%n",
+                        //get value from ID column, etc.
+                        rs.getInt("ID"),
+                        rs.getString("Start"),
+                        rs.getString("End"),
+                        rs.getDouble("Distance"),
+                        rs.getString("Duration"),
+                        rs.getString("Hazards")
+                );
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
 
         //myChanges.firePropertyChange("loadRoute", , );
     }
@@ -93,20 +117,82 @@ public class DatabaseManager {
         //SELECT myHazards FROM routes
         //WHERE myID = theID;
 
+        var sql = "SELECT Hazards FROM routes WHERE ID = ?;";
+
+        try (var pstmt = myConnection.prepareStatement(sql)) {
+
+            pstmt.setInt(1, theID);
+
+            //return set >> output from query
+            var rs = pstmt.executeQuery();
+
+            //goes through each line in output
+            while (rs.next()) {
+                //format [hazard, hazard, hazard]
+                var output = rs.getString("Hazards");
+                //replace brackets with empty
+                var formatted = output.replace("[", "").replace("]", "");
+                //split on commas
+                var hazards = formatted.split(",");
+                for (var hazard : hazards) {
+                    //trim and print hazards
+                    System.out.println(hazard.trim());
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     //+ compareRouteTimes(id1: int, id2: int): double
     public void compareRouteTimes(final int theID1, final int theID2) {
-        //self join?
-    }
 
-    //+ closeConnection(): void
-    public void closeConnection() throws SQLException {
-        myConnection.close();
-    }
+        var sql = "SELECT ID, Duration FROM routes WHERE ID = ? OR ID = ?;";
 
+        try (var pstmt = myConnection.prepareStatement(sql)) {
+
+            pstmt.setInt(1, theID1);
+            pstmt.setInt(2, theID2);
+
+            var rs = pstmt.executeQuery();
+
+            int id1 = 0;
+            int id2 = 0;
+            double time1 = 0;
+            double time2 = 0;
+
+            if (rs.next()) {
+                id1 = rs.getInt("ID");
+                time1 = rs.getDouble("Duration");
+            }
+
+            if (rs.next()) {
+                id2 = rs.getInt("ID");
+                time2 = rs.getDouble("Duration");
+            }
+
+            //print times
+            System.out.println("ID "+ id1 + " time: " + time1);
+            System.out.println("ID "+ id2 + " time: " + time2);
+
+            //compare
+            if (time1 > time2) {
+                System.out.println("ID " + id1 + " is faster.");
+            } else if (time2 > time1) {
+                System.out.println("ID " + id2 + " is faster.");
+            } else {
+                System.out.println("Both routes have the same duration.");
+            }
+
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
 
     public static interface PropertyChangeEnabled {
+
     void addPropertyChangeListener(PropertyChangeListener listener);
 
     void removePropertyChangeListener(PropertyChangeListener listener);
