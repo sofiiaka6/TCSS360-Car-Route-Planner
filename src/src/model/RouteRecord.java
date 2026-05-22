@@ -11,17 +11,15 @@ public class RouteRecord {
     private double myDistance;
     private double myDuration;
     private List<String> myHazards;
-    private String myTimeStamp;
 
     public RouteRecord(int theId, String theStartLabel, String theEndLabel, double theDistance, double theDuration,
-                       List<String> theHazards, String theTimeStamp ) {
+                       List<String> theHazards) {
         this.myID = theId;
         this.myStartLabel = theStartLabel;
         this.myEndLabel = theEndLabel;
         this.myDistance = theDistance;
         this.myDuration = theDuration;
         this.myHazards = theHazards;
-        this.myTimeStamp = theTimeStamp;
     }
 
     public int getMyID() {
@@ -72,11 +70,4 @@ public class RouteRecord {
         this.myHazards = theHazards;
     }
 
-    public String getMyTimeStamp() {
-        return myTimeStamp;
-    }
-
-    public void setMyTimeStamp(String theTimeStamp) {
-        this.myTimeStamp = theTimeStamp;
-    }
 }
