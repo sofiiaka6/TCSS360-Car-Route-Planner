@@ -22,6 +22,7 @@ public class SimulationPanel extends JDialog {
     private final JButton myResetButton;
     private final JButton myCloseButton;
 
+
     public SimulationPanel(final JFrame theParent) {
         // true = modal, blocks the map until user closes this dialog
         super(theParent, "Simulate Conditions", true);
@@ -32,6 +33,7 @@ public class SimulationPanel extends JDialog {
         // ── Weather Section ──────────────────────────────────────────────────
         JPanel weatherPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
         weatherPanel.setBorder(new TitledBorder("Weather Condition"));
+
 
         JLabel weatherLabel = new JLabel("Select weather:");
         myWeatherComboBox = new JComboBox<>(Environment.values());

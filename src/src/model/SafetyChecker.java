@@ -2,6 +2,7 @@ package model;
 
 import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class SafetyChecker {
@@ -96,6 +97,10 @@ public class SafetyChecker {
     // The GUI safety log panel should display these.
     public List<String> getHazards() {
         return new ArrayList<>(myHazards);
+    }
+
+    public List<Road> getPlannedRoads() {
+        return Collections.unmodifiableList(myPlannedRoads);
     }
 
     // Called by RoutePlanner when the primary route is unsafe

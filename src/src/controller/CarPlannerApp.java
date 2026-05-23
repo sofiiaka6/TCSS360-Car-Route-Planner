@@ -2,6 +2,7 @@ package controller;
 
 import model.MapLoader;
 import model.RoutePlanner;
+import model.SafetyChecker;
 import view.PlannerDashboard;
 import model.MapGraph;
 
@@ -21,7 +22,8 @@ public class CarPlannerApp {
 
             RoutePlanner routePlanner = new RoutePlanner(graph);
             PlannerDashboard myDashboard = new PlannerDashboard();
-            CarPlannerController carPlannerController = new CarPlannerController(myDashboard, routePlanner, graph);
+            SafetyChecker mySafetyChecker = routePlanner.getSafetyChecker();
+            CarPlannerController carPlannerController = new CarPlannerController(myDashboard, routePlanner, graph, mySafetyChecker);
             myDashboard.setVisible(true);
         });
     }

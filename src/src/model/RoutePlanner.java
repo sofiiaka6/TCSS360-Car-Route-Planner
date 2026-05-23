@@ -286,4 +286,8 @@ public class RoutePlanner extends AbstractModel {
     public List<GeoPosition> getCalculatedRoute() {
         return myCalculatedRoute;
     }
+
+    public SafetyChecker getSafetyChecker() {
+        return mySafetyChecker;
+    }
 }
