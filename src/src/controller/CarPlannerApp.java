@@ -12,12 +12,12 @@ public class CarPlannerApp {
         SwingUtilities.invokeLater(() -> {
             MapGraph graph = new MapGraph();
 
-            try {
-                MapLoader.loadFromFile(graph, "map.osm");
-            } catch (Exception e) {
-                System.out.println("Could not load map.osm, using simulated map. " + e.getMessage());
-                // graph.loadSimulatedMap();
-            }
+//            try {
+//                MapLoader.loadFromFile(graph, "map.osm");
+//            } catch (Exception e) {
+//                System.out.println("Could not load map.osm, using simulated map. " + e.getMessage());
+//                // graph.loadSimulatedMap();
+//            }
 
             RoutePlanner routePlanner = new RoutePlanner(graph);
             PlannerDashboard myDashboard = new PlannerDashboard();
