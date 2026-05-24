@@ -1,6 +1,5 @@
 package model;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -10,6 +9,11 @@ public class SafetyChecker {
     // Risk threshold — if average risk per road exceeds this, route is unsafe
     private static final double UNSAFE_RISK_THRESHOLD = 0.6;
 
+    // Add these constants at the top with UNSAFE_RISK_THRESHOLD
+    private static final double GENTLE_TURN  = 45.0;
+    private static final double SHARP_TURN   = 100.0;
+    private static final double HAIRPIN_TURN = 150.0;
+
     //    private List<Road> myPlannedRoute;
     private List<Road> myPlannedRoads;
     private List<Intersection> myPlannedIntersections;
@@ -17,9 +21,9 @@ public class SafetyChecker {
     private List<String> myHazards;
     private RoutePlanner myRoutePlanner;
 
-    public SafetyChecker(MapGraph theGraph, RoutePlanner theRoutePlanner) {
+    public SafetyChecker(MapGraph theGraph) {
         myGraph = theGraph;
-        myRoutePlanner = theRoutePlanner;
+//        myRoutePlanner = theRoutePlanner;
         myPlannedRoads = new ArrayList<>();
         myPlannedIntersections = new ArrayList<>();
         myHazards = new ArrayList<>();
@@ -43,8 +47,14 @@ public class SafetyChecker {
             myHazards.add("Route has blocked intersections.");
         }
 
-        if (hasHighRisk()) {
-            myHazards.add("Route has high risk. Alternate route will be suggested.");
+        if (hasSharpTurns()) {
+            myHazards.add("Route contains sharp or hairpin turns.");
+        }
+
+        if (hasHighRiskCombination()) {
+            myHazards.add("Route has a dangerous weather and traffic combination.");
+        } else if (hasHighRisk()) {
+            myHazards.add("Route has high overall risk.");
         }
     }
 
@@ -88,7 +98,6 @@ public class SafetyChecker {
         return false;
     }
 
-
     private boolean hasHighRisk() {
         return getAverageRiskFactor() > UNSAFE_RISK_THRESHOLD;
     }
@@ -103,42 +112,172 @@ public class SafetyChecker {
         return Collections.unmodifiableList(myPlannedRoads);
     }
 
+    public void setRoutePlanner(RoutePlanner theRoutePlanner) {
+        myRoutePlanner = theRoutePlanner;
+    }
+
     // Called by RoutePlanner when the primary route is unsafe
     public List<Road> suggestAlternative() {
 
-        double riskFactor = 0.0;
-        //copy of original to plug back in
-        ArrayList<Road> originalPlannedRoads = new ArrayList<>(myPlannedRoads);
+        if (myPlannedRoads.isEmpty() || myRoutePlanner == null) {
+            return Collections.emptyList();
+        }
 
+        // Get true start and end from the road list directly
+        Intersection routeStart = myPlannedRoads.get(0).getStart();
+        Intersection routeEnd   = myPlannedRoads.get(myPlannedRoads.size() - 1).getEnd();
 
-        ArrayList<Road> hazardousRoads = new ArrayList<>();
-
-        //list of hazardous roads
+        // Temporarily block all high-risk roads
+        List<Road> blockedRoads = new ArrayList<>();
         for (Road road : myPlannedRoads) {
             if (road.getCombinedRiskFactor() > UNSAFE_RISK_THRESHOLD) {
-                hazardousRoads.add(road);
+                road.setBlocked(true);
+                blockedRoads.add(road);
             }
         }
 
-        //sets all hazardous roads to blocked so the next findRoute will ignore them
-        for (Road road : hazardousRoads) {
-            //block hazardous roads and find new path, unblock them after
-            road.setBlocked(true);
-        }
+        // Find alternative route avoiding those roads
+        List<Road> newPath = myRoutePlanner.findRoute(routeStart, routeEnd);
 
-        //todo might break
-        List<Road> newPath = myRoutePlanner.findRoute(myPlannedIntersections.get(0),
-                myPlannedIntersections.get(myPlannedIntersections.size() - 1));
-        //unblock the roads that were temporarily blocked
-        for (Road road : hazardousRoads) {
+        // Always unblock them after, no matter what
+        for (Road road : blockedRoads) {
             road.setBlocked(false);
         }
 
-        myPlannedRoads.clear();
-
-        //put back in the original map
-        myPlannedRoads.addAll(originalPlannedRoads);
-
         return newPath;
+
+//        double riskFactor = 0.0;
+//        //copy of original to plug back in
+//        ArrayList<Road> originalPlannedRoads = new ArrayList<>(myPlannedRoads);
+//
+//
+//        ArrayList<Road> hazardousRoads = new ArrayList<>();
+//
+//        //list of hazardous roads
+//        for (Road road : myPlannedRoads) {
+//            if (road.getCombinedRiskFactor() > UNSAFE_RISK_THRESHOLD) {
+//                hazardousRoads.add(road);
+//            }
+//        }
+//
+//        //sets all hazardous roads to blocked so the next findRoute will ignore them
+//        for (Road road : hazardousRoads) {
+//            //block hazardous roads and find new path, unblock them after
+//            road.setBlocked(true);
+//        }
+//
+//        //todo might break
+//        List<Road> newPath = myRoutePlanner.findRoute(myPlannedIntersections.get(0),
+//                myPlannedIntersections.get(myPlannedIntersections.size() - 1));
+//        //unblock the roads that were temporarily blocked
+//        for (Road road : hazardousRoads) {
+//            road.setBlocked(false);
+//        }
+//
+//        myPlannedRoads.clear();
+//
+//        //put back in the original map
+//        myPlannedRoads.addAll(originalPlannedRoads);
+//
+//        return newPath;
+    }
+
+    // Returns true if the route contains any sharp or hairpin turns.
+    // Looks at every three consecutive intersections A → B → C
+    // and calculates how much the direction changes at B.
+    public boolean hasSharpTurns() {
+        if (myPlannedIntersections.size() < 3) return false;
+
+        for (int i = 0; i < myPlannedIntersections.size() - 2; i++) {
+            Intersection pointA = myPlannedIntersections.get(i);
+            Intersection pointB = myPlannedIntersections.get(i + 1);
+            Intersection pointC = myPlannedIntersections.get(i + 2);
+
+            TurnSharpness turn = classifyTurn(pointA, pointB, pointC);
+            if (turn == TurnSharpness.SHARP || turn == TurnSharpness.HAIRPIN) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Returns a list of all turns classified — useful for the GUI
+    // to highlight specific dangerous intersections
+    public List<TurnSharpness> getAllTurns() {
+        List<TurnSharpness> turns = new ArrayList<>();
+        if (myPlannedIntersections.size() < 3) return turns;
+
+        for (int i = 0; i < myPlannedIntersections.size() - 2; i++) {
+            turns.add(classifyTurn(
+                    myPlannedIntersections.get(i),
+                    myPlannedIntersections.get(i + 1),
+                    myPlannedIntersections.get(i + 2)
+            ));
+        }
+        return turns;
+    }
+
+    // Classifies the turn at pointB coming from pointA heading to pointC
+    private TurnSharpness classifyTurn(final Intersection thePointA,
+                                       final Intersection thePointB,
+                                       final Intersection thePointC) {
+        double angleAB = calculateAngle(
+                thePointA.getX(), thePointA.getY(),
+                thePointB.getX(), thePointB.getY()
+        );
+        double angleBC = calculateAngle(
+                thePointB.getX(), thePointB.getY(),
+                thePointC.getX(), thePointC.getY()
+        );
+
+        double change = Math.abs(angleBC - angleAB);
+
+        // Adjust to 0-180 range since a 270° change and a 90° change
+        // are the same turn, just measured from opposite sides
+        if (change > 180) {
+            change = 360 - change;
+        }
+
+        if (change < GENTLE_TURN)  return TurnSharpness.STRAIGHT;
+        if (change < SHARP_TURN)   return TurnSharpness.GENTLE;
+        if (change < HAIRPIN_TURN) return TurnSharpness.SHARP;
+        return TurnSharpness.HAIRPIN;
+    }
+
+    /**
+     * Calculates the travel angle (0-360°) from one lat/lon point to another.
+     * 0° = north, 90° = east, 180° = south, 270° = west.
+     * This tells us which direction we are travelling on that road segment.
+     *
+     * @param theStartLat - Start Y point
+     * @param theStartLon - Start X point
+     * @param theEndLat - End Y point
+     * @param theEndLon - End X point
+     * @return angle in degrees, adjusted to stay within 0-360
+     */
+    private double calculateAngle(final double theStartLat, final double theStartLon,
+                                  final double theEndLat,   final double theEndLon) {
+        double startLatRad = Math.toRadians(theStartLat);
+        double endLatRad   = Math.toRadians(theEndLat);
+        double lonDiffRad  = Math.toRadians(theEndLon - theStartLon);
+
+        double x = Math.sin(lonDiffRad) * Math.cos(endLatRad);
+        double y = Math.cos(startLatRad) * Math.sin(endLatRad)
+                - Math.sin(startLatRad) * Math.cos(endLatRad) * Math.cos(lonDiffRad);
+
+        // Convert from radians to degrees and adjust to stay within 0-360
+        double angle = Math.toDegrees(Math.atan2(x, y));
+        return (angle + 360) % 360;
+    }
+
+    // Specifically flags dangerous weather + traffic combination
+    // not just high risk in general
+    private boolean hasHighRiskCombination() {
+        for (Road road : myPlannedRoads) {
+            boolean badWeather = road.getCondition().getRiskFactor() >= 0.5;
+            boolean heavyTraffic = road.getTrafficDensity() >= 0.5;
+            if (badWeather && heavyTraffic) return true;
+        }
+        return false;
     }
 }

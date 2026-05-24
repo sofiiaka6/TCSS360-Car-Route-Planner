@@ -8,7 +8,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public class CarPlannerController implements PropertyChangeListener {
 
@@ -120,20 +123,63 @@ public class CarPlannerController implements PropertyChangeListener {
     }
 
     private void applyConditions() {
-        SimulationPanel simPanel       = myPlannerDashboard.getSimulationPanel();
-        Environment     selectedWeather = simPanel.getSelectedWeather();
-        double          trafficDensity  = simPanel.getTrafficDensity();
-        int             trafficPercent  = (int) Math.round(trafficDensity * 100);
+        SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
+        Environment selectedWeather = simPanel.getSelectedWeather();
+        double trafficDensity = simPanel.getTrafficDensity();
+        int trafficPercent = (int) Math.round(trafficDensity * 100);
+        double obstacleDensity = simPanel.getObstacleDensity();
 
+        // First reset all blocked status so previous obstacles don't stack
+        for (Road road : myGraph.getRoads()) {
+            road.setBlocked(false);
+        }
+        for (Intersection intersection : myGraph.getIntersections()) {
+            intersection.setBlocked(false);
+        }
+
+        // Apply weather and traffic to every road
         for (Road road : myGraph.getRoads()) {
             myEnvironmentSimulator.applyWeatherRoad(selectedWeather, road);
             myEnvironmentSimulator.applyTrafficRoad(road, trafficDensity);
         }
 
+        // Randomly block roads based on obstacle density
+        // Uses a fixed seed so the same slider value always blocks the same roads
+        // making results consistent and reproducible
+        if (obstacleDensity > 0) {
+
+            List<Road> allRoads = myGraph.getRoads();
+            int roadsToBlock = (int) Math.round(allRoads.size() * obstacleDensity);
+            Random random = new Random(42); // fixed seed for consistency
+            List<Road> shuffled = new ArrayList<>(allRoads);
+            Collections.shuffle(shuffled, random);
+            for (int i = 0; i < roadsToBlock && i < shuffled.size(); i++) {
+                myEnvironmentSimulator.blockRoad(shuffled.get(i));
+            }
+
+            // Collect positions of blocked roads to show on map
+            List<GeoPosition> obstaclePositions = new ArrayList<>();
+            for (Road road : shuffled.subList(0, Math.min(roadsToBlock, shuffled.size()))) {
+                // Use the midpoint between start and end of the road
+                double midLat = (road.getStart().getX() + road.getEnd().getX()) / 2.0;
+                double midLon = (road.getStart().getY() + road.getEnd().getY()) / 2.0;
+                obstaclePositions.add(new GeoPosition(midLat, midLon));
+            }
+
+            myPlannerDashboard.setObstaclePainter(new ObstaclePainter(obstaclePositions));
+
+        }
+
+
         // Update the Conditions section in the safety panel
         myPlannerDashboard.updateConditions(selectedWeather, trafficPercent);
-        myPlannerDashboard.updateSafetyLog(
-                "Conditions applied — recalculate your route to see updated safety results.");
+        // Recalculate route automatically so stats update immediately
+        if (myRoutePlanner.routeSelected()) {
+            myRoutePlanner.calculateRoute();
+        } else {
+            myPlannerDashboard.updateSafetyLog(
+                    "Conditions applied — select a route to see updated results.");
+        }
     }
 
     private void resetConditions() {
@@ -141,6 +187,12 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.getSimulationPanel().resetControls();
         myPlannerDashboard.resetConditionsDisplay();
         myPlannerDashboard.updateSafetyLog("Conditions reset — roads are clear with no traffic.");
+        myPlannerDashboard.setObstaclePainter(new ObstaclePainter(new ArrayList<>()));
+
+        // Recalculate if a route is active so stats refresh
+        if (myRoutePlanner.routeSelected()) {
+            myRoutePlanner.calculateRoute();
+        }
     }
 
     // ── Property change handler ───────────────────────────────────────────────
@@ -170,7 +222,7 @@ public class CarPlannerController implements PropertyChangeListener {
             JOptionPane.showMessageDialog(myPlannerDashboard,
                     "No route could be found between those two points.\n"
                             + "Try clicking locations that are on or near roads.",
-                    "Route Not Found", JOptionPane.WARNING_MESSAGE);
+                        "Route Not Found", JOptionPane.WARNING_MESSAGE);
             myPlannerDashboard.updateSafetyLog("No route found. Try different start/end points.");
             return;
         }
@@ -183,8 +235,48 @@ public class CarPlannerController implements PropertyChangeListener {
                 myRoutePlanner.getMyEndPoint());
 
         // Compute route stats from the planned roads in SafetyChecker
-        List<Road> roads = mySafetyChecker.getPlannedRoads();
+        SafetyChecker safetyChecker = myRoutePlanner.getSafetyChecker();
+        List<Road> roads = safetyChecker.getPlannedRoads();
 
+        // Check if any road is undriveable before calculating time
+        boolean hasUndriveableRoad = false;
+        for (Road road : roads) {
+            if (road.isEffectivelyUndriveable()) {
+                hasUndriveableRoad = true;
+                break;
+            }
+        }
+
+        if (hasUndriveableRoad) {
+            int choice = JOptionPane.showConfirmDialog(
+                    myPlannerDashboard,
+                    "Current conditions make parts of this route extremely slow or undriveable.\n"
+                            + "Would you like to reset conditions and recalculate?",
+                    "Route May Be Unsafe",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+            if (choice == JOptionPane.YES_OPTION) {
+                resetConditions();
+                myRoutePlanner.calculateRoute();
+                return;
+            }
+            // User said no — show distance but flag time as unavailable
+            double totalDistanceMiles = 0;
+            for (Road road : roads) {
+                totalDistanceMiles += road.getDistanceInMiles();
+            }
+            myPlannerDashboard.updateRouteInfo(
+                    totalDistanceMiles, 0,
+                    roads.size(), safetyChecker.getAverageRiskFactor());
+            myPlannerDashboard.updateSafetyLog(
+                    "Warning: Route time cannot be calculated — conditions are too severe.\n"
+                            + "Consider resetting conditions or choosing a different route.");
+            myPlannerDashboard.updateSafetyReport(safetyChecker.getHazards());
+            return;
+        }
+
+        // Normal case — calculate distance and time
         double totalDistanceMiles = 0;
         double totalTimeHours     = 0;
         for (Road road : roads) {
@@ -201,8 +293,6 @@ public class CarPlannerController implements PropertyChangeListener {
         // Update safety report
         myPlannerDashboard.updateSafetyReport(mySafetyChecker.getHazards());
     }
-
-
 
     public void updateStatusLog() {
         final GeoPosition start = myRoutePlanner.getMyStartPoint();
@@ -225,7 +315,6 @@ public class CarPlannerController implements PropertyChangeListener {
         }
         myPlannerDashboard.updateSafetyLog(sb.toString());
     }
-
 
     private void exit() {
         int result = JOptionPane.showConfirmDialog(myPlannerDashboard,

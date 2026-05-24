@@ -25,7 +25,8 @@ public class RoutePlanner extends AbstractModel {
 
     public RoutePlanner(model.MapGraph theGraph) {
         myMapGraph = theGraph;
-        mySafetyChecker = new SafetyChecker(theGraph,this);
+        mySafetyChecker = new SafetyChecker(theGraph);
+        mySafetyChecker.setRoutePlanner(this);
     }
 
 
@@ -97,10 +98,29 @@ public class RoutePlanner extends AbstractModel {
         }
 
         // Check safety and use alternative if unsafe
+//        if (!mySafetyChecker.isRouteSafe()) {
+//            System.out.println("Route is unsafe, looking for alternative...");
+//            List<Road> alternative = mySafetyChecker.suggestAlternative();
+//            if (alternative != null && !alternative.isEmpty()) {
+//                path = alternative;
+//            }
+//        }
+        // If route is unsafe, try to find a safer alternative
         if (!mySafetyChecker.isRouteSafe()) {
+            System.out.println("Route is unsafe, looking for alternative...");
             List<Road> alternative = mySafetyChecker.suggestAlternative();
             if (alternative != null && !alternative.isEmpty()) {
+                System.out.println("Alternative route found.");
                 path = alternative;
+                // Re-analyze the alternative so hazards list is up to date
+                List<Intersection> altIntersections = new ArrayList<>();
+                for (Road road : path) {
+                    altIntersections.add(road.getStart());
+                    altIntersections.add(road.getEnd());
+                }
+                mySafetyChecker.analyzeRoute(path, altIntersections);
+            } else {
+                System.out.println("No safe alternative found, using original route.");
             }
         }
 
@@ -216,21 +236,66 @@ public class RoutePlanner extends AbstractModel {
     }
 
     //method for walking back and making the path
-    private List<Road> walkBack(final HashMap<Intersection, Intersection> cameFrom,
-                                final HashMap<Intersection, Road> roadTaken, final Intersection theEnd) {
+//    private List<Road> walkBack(final HashMap<Intersection, Intersection> cameFrom,
+//                                final HashMap<Intersection, Road> roadTaken, final Intersection theEnd) {
+//
+//        //pointer
+//        Intersection current = theEnd;
+//        //stores the path
+//        LinkedList<Road> path = new LinkedList<>();
+//
+//        //while roadTaken has the current Intersection in it
+//        while (roadTaken.containsKey(current)) {
+//            //add intersection to front of list
+//            path.addFirst(roadTaken.get(current));
+//            //walk backwards to next intersection
+//            current = cameFrom.get(current);
+//        }
+//
+//        // DEBUG CHECK
+//        for (int i = 0; i < path.size() - 1; i++) {
+//
+//            Road r1 = path.get(i);
+//            Road r2 = path.get(i + 1);
+//
+//            if (!r1.getEnd().equals(r2.getStart())) {
+//
+//                System.out.println("BROKEN PATH!");
+//                System.out.println(r1);
+//                System.out.println(r2);
+//            }
+//        }
+//        return path;
+//    }
+    private List<Road> walkBack(
+            final HashMap<Intersection, Intersection> cameFrom,
+            final HashMap<Intersection, Road> roadTaken,
+            final Intersection theEnd) {
 
-        //pointer
         Intersection current = theEnd;
-        //stores the path
+
         LinkedList<Road> path = new LinkedList<>();
 
-        //while roadTaken has the current Intersection in it
         while (roadTaken.containsKey(current)) {
-            //add intersection to front of list
-            path.addFirst(roadTaken.get(current));
-            //walk backwards to next intersection
+
+            Road road = roadTaken.get(current);
+
+            // Make sure road direction matches traversal direction
+            if (!road.getEnd().equals(current)) {
+
+                road = new Road(
+                        road.getEnd(),
+                        road.getStart(),
+                        road.getDistanceInMiles(),
+                        road.getSpeedLimit()
+                );
+            }
+
+            path.addFirst(road);
+
             current = cameFrom.get(current);
         }
+
         return path;
     }
 
@@ -250,7 +315,7 @@ public class RoutePlanner extends AbstractModel {
     private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
         List<GeoPosition> positions = new ArrayList<>();
 
-        positions.add(myStartPoint);
+//        positions.add(myStartPoint);
 
         if (thePath.isEmpty()) {
             return positions;
