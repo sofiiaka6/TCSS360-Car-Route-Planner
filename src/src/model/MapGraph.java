@@ -27,6 +27,10 @@ public class MapGraph {
         myAdjacencyList
                 .get(theRoad.getStart())
                 .add(theRoad);
+
+        myAdjacencyList
+                .get(theRoad.getEnd())
+                .add(theRoad);
     }
 
     // What RoutePlanner calls to get neighboring roads from an intersection

@@ -21,29 +21,33 @@ public class RoutePainter implements Painter<JXMapViewer> {
         myTrack = new ArrayList<>(theTrack);
         myColor = theColor;
     }
+
     @Override
     public void paint(Graphics2D theGraphics, JXMapViewer theMap, int theWidth, int theHeight) {
+        if (myTrack == null || myTrack.size() < 2) {
+            return;
+        }
 
-        theGraphics = (Graphics2D)  theGraphics.create();
+        theGraphics = (Graphics2D) theGraphics.create();
 
-        Rectangle rect = new Rectangle(theMap.getViewportBounds());
+        // Correct way to offset for JXMapViewer viewport
+        Rectangle rect = theMap.getViewportBounds();
         theGraphics.translate(-rect.getX(), -rect.getY());
 
-        theGraphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        theGraphics.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        //drawing
+        // Black outline
         theGraphics.setColor(Color.BLACK);
         theGraphics.setStroke(new BasicStroke(4));
-
         drawRoute(theGraphics, theMap);
 
+        // Colored line on top
         theGraphics.setColor(myColor);
         theGraphics.setStroke(new BasicStroke(2));
-
         drawRoute(theGraphics, theMap);
 
         theGraphics.dispose();
-
     }
 
     private void drawRoute(Graphics2D theG, JXMapViewer theMap) {

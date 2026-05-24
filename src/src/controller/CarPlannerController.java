@@ -1,4 +1,5 @@
 package controller;
+
 import model.*;
 import view.*;
 import org.jxmapviewer.viewer.GeoPosition;
@@ -7,44 +8,312 @@ import javax.swing.*;
 import java.awt.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public class CarPlannerController implements PropertyChangeListener {
-    //add all classes that need listeners
-    private PlannerDashboard myPlannerDashboard;
-    private final RoutePlanner myRoutePlanner;
-    private final MapGraph myGraph;
+
+    private final PlannerDashboard    myPlannerDashboard;
+    private final RoutePlanner        myRoutePlanner;
+    private final MapGraph            myGraph;
     private final EnvironmentSimulator myEnvironmentSimulator;
+    private final SafetyChecker       mySafetyChecker;
 
-    //store reference to ALL models
-    public CarPlannerController(final PlannerDashboard thePlannerDashboard, final RoutePlanner theRoutePlanner, final MapGraph theGraph) {
+    public CarPlannerController(final PlannerDashboard thePlannerDashboard,
+                                final RoutePlanner theRoutePlanner,
+                                final MapGraph theGraph,
+                                final SafetyChecker theSafetyChecker) {
 
-        myPlannerDashboard = thePlannerDashboard;
-        //do the same for all the other classes
-        myRoutePlanner = theRoutePlanner;
-        myGraph = theGraph;
+        myPlannerDashboard    = thePlannerDashboard;
+        myRoutePlanner        = theRoutePlanner;
+        myGraph               = theGraph;
         myEnvironmentSimulator = new EnvironmentSimulator(theGraph);
+        mySafetyChecker       = theSafetyChecker;
 
-        myPlannerDashboard.getMapPanel().setMyMapClickListener(position -> {
-            myPlannerDashboard.mapClicked(position);
-            myPlannerDashboard.enabledGetDirections(myRoutePlanner.routeSelected());
-        });
+        // Wire simulation panel buttons
         SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
         simPanel.addApplyListener(e -> applyConditions());
         simPanel.addResetListener(e -> resetConditions());
-        //controller listents to models:
+
+        // Listen to model property changes
         myRoutePlanner.addPropertyChangeListener(this);
 
-        //adding listeners
         addListeners();
-
+        myPlannerDashboard.updateSafetyLog("Click on the map to set your starting point.");
+        myPlannerDashboard.resetConditionsDisplay();
     }
+
+    // ── Listener wiring ───────────────────────────────────────────────────────
 
     private void addListeners() {
         addMenuBarListeners();
         addControlPanelListeners();
         addMapListener();
-        myPlannerDashboard.updateSafetyLog("Click on the map to set your starting point.");
+    }
+
+    private void addMenuBarListeners() {
+        myPlannerDashboard.addAboutListener(e -> about());
+        myPlannerDashboard.addExitListener(e -> exit());
+        myPlannerDashboard.addInstructionsListener(e -> instructions());
+        myPlannerDashboard.addLoadRouteListener(e -> loadRoute());
+        myPlannerDashboard.addSaveRouteListener(e -> saveRoute());
+    }
+
+    private void addControlPanelListeners() {
+        myPlannerDashboard.addPlanRouteListener(e -> planRoute());
+        myPlannerDashboard.addSimulateConditionsListener(e -> simulateConditions());
+        myPlannerDashboard.addClearListener(e -> clearMap());
+    }
+
+    private void addMapListener() {
+        // Single listener registered once — no double-registration
+        myPlannerDashboard.setMapClickedListener(this::onMapClicked);
+    }
+
+    // ── Map click ─────────────────────────────────────────────────────────────
+
+    public void onMapClicked(final GeoPosition thePosition) {
+        // If both points are already set, clicking starts a fresh route
+        if (myRoutePlanner.getMyStartPoint() != null
+                && myRoutePlanner.getMyEndPoint() != null) {
+            myPlannerDashboard.clearMap();
+        }
+
+        Intersection nearest = myGraph.getNearestIntersection(
+                thePosition.getLatitude(), thePosition.getLongitude());
+
+        if (nearest == null) {
+            return;
+        }
+
+        myRoutePlanner.addPoint(thePosition);
+
+        myPlannerDashboard.setWaypoints(
+                myRoutePlanner.getMyStartPoint(),
+                myRoutePlanner.getMyEndPoint());
+
+        updateStatusLog();
+    }
+
+    // ── Route planning ────────────────────────────────────────────────────────
+
+    public void planRoute() {
+        if (!myRoutePlanner.routeSelected()) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "Click a start and end point on the map first.",
+                    "No points selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        myPlannerDashboard.updateSafetyLog("Calculating route…");
+        myRoutePlanner.calculateRoute();
+    }
+
+    public void clearMap() {
+        myRoutePlanner.clearPoints();
+        myPlannerDashboard.clearMap();
+        myPlannerDashboard.updateSafetyLog("Map cleared. Click to set a new start point.");
+    }
+
+    // ── Simulation ────────────────────────────────────────────────────────────
+
+    private void simulateConditions() {
+        myPlannerDashboard.showSimulationPanel();
+    }
+
+    private void applyConditions() {
+        SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
+        Environment selectedWeather = simPanel.getSelectedWeather();
+        double trafficDensity = simPanel.getTrafficDensity();
+        int trafficPercent = (int) Math.round(trafficDensity * 100);
+        double obstacleDensity = simPanel.getObstacleDensity();
+
+        // First reset all blocked status so previous obstacles don't stack
+        for (Road road : myGraph.getRoads()) {
+            road.setBlocked(false);
+        }
+        for (Intersection intersection : myGraph.getIntersections()) {
+            intersection.setBlocked(false);
+        }
+
+        // Apply weather and traffic to every road
+        for (Road road : myGraph.getRoads()) {
+            myEnvironmentSimulator.applyWeatherRoad(selectedWeather, road);
+            myEnvironmentSimulator.applyTrafficRoad(road, trafficDensity);
+        }
+
+        // Randomly block roads based on obstacle density
+        // Uses a fixed seed so the same slider value always blocks the same roads
+        // making results consistent and reproducible
+        if (obstacleDensity > 0) {
+
+            List<Road> allRoads = myGraph.getRoads();
+            int roadsToBlock = (int) Math.round(allRoads.size() * obstacleDensity);
+            Random random = new Random(42); // fixed seed for consistency
+            List<Road> shuffled = new ArrayList<>(allRoads);
+            Collections.shuffle(shuffled, random);
+            for (int i = 0; i < roadsToBlock && i < shuffled.size(); i++) {
+                myEnvironmentSimulator.blockRoad(shuffled.get(i));
+            }
+
+            // Collect positions of blocked roads to show on map
+            List<GeoPosition> obstaclePositions = new ArrayList<>();
+            for (Road road : shuffled.subList(0, Math.min(roadsToBlock, shuffled.size()))) {
+                // Use the midpoint between start and end of the road
+                double midLat = (road.getStart().getX() + road.getEnd().getX()) / 2.0;
+                double midLon = (road.getStart().getY() + road.getEnd().getY()) / 2.0;
+                obstaclePositions.add(new GeoPosition(midLat, midLon));
+            }
+
+            myPlannerDashboard.setObstaclePainter(new ObstaclePainter(obstaclePositions));
+
+        }
+
+
+        // Update the Conditions section in the safety panel
+        myPlannerDashboard.updateConditions(selectedWeather, trafficPercent);
+        // Recalculate route automatically so stats update immediately
+        if (myRoutePlanner.routeSelected()) {
+            myRoutePlanner.calculateRoute();
+        } else {
+            myPlannerDashboard.updateSafetyLog(
+                    "Conditions applied — select a route to see updated results.");
+        }
+    }
+
+    private void resetConditions() {
+        myEnvironmentSimulator.resetConditions(myGraph);
+        myPlannerDashboard.getSimulationPanel().resetControls();
+        myPlannerDashboard.resetConditionsDisplay();
+        myPlannerDashboard.updateSafetyLog("Conditions reset — roads are clear with no traffic.");
+        myPlannerDashboard.setObstaclePainter(new ObstaclePainter(new ArrayList<>()));
+
+        // Recalculate if a route is active so stats refresh
+        if (myRoutePlanner.routeSelected()) {
+            myRoutePlanner.calculateRoute();
+        }
+    }
+
+    // ── Property change handler ───────────────────────────────────────────────
+
+    @Override
+    public void propertyChange(final PropertyChangeEvent theEvent) {
+        switch (theEvent.getPropertyName()) {
+
+            case "routeUpdated":
+                myPlannerDashboard.enabledGetDirections(
+                        (Boolean) theEvent.getNewValue());
+                break;
+
+            case "routeCalculated":
+                onRouteCalculated(theEvent);
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    private void onRouteCalculated(final PropertyChangeEvent theEvent) {
+        final List<GeoPosition> route = myRoutePlanner.getCalculatedRoute();
+
+        if (route == null || route.isEmpty()) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "No route could be found between those two points.\n"
+                            + "Try clicking locations that are on or near roads.",
+                        "Route Not Found", JOptionPane.WARNING_MESSAGE);
+            myPlannerDashboard.updateSafetyLog("No route found. Try different start/end points.");
+            return;
+        }
+
+        // Draw the route
+        myPlannerDashboard.setRoutePainter(
+                new RoutePainter(route, new Color(37, 99, 235)));
+        myPlannerDashboard.setWaypoints(
+                myRoutePlanner.getMyStartPoint(),
+                myRoutePlanner.getMyEndPoint());
+
+        // Compute route stats from the planned roads in SafetyChecker
+        SafetyChecker safetyChecker = myRoutePlanner.getSafetyChecker();
+        List<Road> roads = safetyChecker.getPlannedRoads();
+
+        // Check if any road is undriveable before calculating time
+        boolean hasUndriveableRoad = false;
+        for (Road road : roads) {
+            if (road.isEffectivelyUndriveable()) {
+                hasUndriveableRoad = true;
+                break;
+            }
+        }
+
+        if (hasUndriveableRoad) {
+            int choice = JOptionPane.showConfirmDialog(
+                    myPlannerDashboard,
+                    "Current conditions make parts of this route extremely slow or undriveable.\n"
+                            + "Would you like to reset conditions and recalculate?",
+                    "Route May Be Unsafe",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+            if (choice == JOptionPane.YES_OPTION) {
+                resetConditions();
+                myRoutePlanner.calculateRoute();
+                return;
+            }
+            // User said no — show distance but flag time as unavailable
+            double totalDistanceMiles = 0;
+            for (Road road : roads) {
+                totalDistanceMiles += road.getDistanceInMiles();
+            }
+            myPlannerDashboard.updateRouteInfo(
+                    totalDistanceMiles, 0,
+                    roads.size(), safetyChecker.getAverageRiskFactor());
+            myPlannerDashboard.updateSafetyLog(
+                    "Warning: Route time cannot be calculated — conditions are too severe.\n"
+                            + "Consider resetting conditions or choosing a different route.");
+            myPlannerDashboard.updateSafetyReport(safetyChecker.getHazards());
+            return;
+        }
+
+        // Normal case — calculate distance and time
+        double totalDistanceMiles = 0;
+        double totalTimeHours     = 0;
+        for (Road road : roads) {
+            totalDistanceMiles += road.getDistanceInMiles();
+            totalTimeHours     += road.getTravelTimeHours();
+        }
+
+        myPlannerDashboard.updateRouteInfo(
+                totalDistanceMiles,
+                totalTimeHours,
+                roads.size(),
+                mySafetyChecker.getAverageRiskFactor());
+
+        // Update safety report
+        myPlannerDashboard.updateSafetyReport(mySafetyChecker.getHazards());
+    }
+
+    public void updateStatusLog() {
+        final GeoPosition start = myRoutePlanner.getMyStartPoint();
+        final GeoPosition end   = myRoutePlanner.getMyEndPoint();
+        final StringBuilder sb  = new StringBuilder();
+
+        if (start == null) {
+            sb.append("Click a point on the map to set the start.");
+        } else {
+            sb.append(String.format("Start:  Lat %.5f  Lon %.5f",
+                    start.getLatitude(), start.getLongitude()));
+
+            if (end == null) {
+                sb.append("\n\nClick a second point to set the destination.");
+            } else {
+                sb.append(String.format("End:    Lat %.5f  Lon %.5f",
+                        end.getLatitude(), end.getLongitude()));
+                sb.append("\n\nRoute ready — click 'Directions' to calculate.");
+            }
+        }
+        myPlannerDashboard.updateSafetyLog(sb.toString());
     }
 
     private void exit() {
@@ -62,185 +331,34 @@ public class CarPlannerController implements PropertyChangeListener {
                     "No route to save. Please select a start and end point.",
                     "Save Route", JOptionPane.WARNING_MESSAGE);
             return;
-        } else {
-            JOptionPane.showMessageDialog(myPlannerDashboard,
-                    "Saving Route...", "Save Route",
-                    JOptionPane.INFORMATION_MESSAGE);
         }
+        JOptionPane.showMessageDialog(myPlannerDashboard,
+                "Saving Route…", "Save Route", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void loadRoute() {
-
         JOptionPane.showMessageDialog(myPlannerDashboard,
-                "Loading Route...", "Load Route",
-                JOptionPane.INFORMATION_MESSAGE);
+                "Loading Route…", "Load Route", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void about()  {
-        String about = "Route-planning and safety-checking application for autonomous cars. \n" +
-                "The system will generate routes between user-specified points and simulate environmental conditions that may aﬀect route safety.";
+    private void about() {
         JOptionPane.showMessageDialog(myPlannerDashboard,
-                about,
+                "Route-planning and safety-checking application for autonomous cars.\n"
+                        + "The system generates routes between user-specified points and simulates\n"
+                        + "environmental conditions that may affect route safety.",
                 "About Self-Driving Car Route Planner and Safety Checker",
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void instructions(){
-        JOptionPane.showMessageDialog(myPlannerDashboard, "How to use Self-Driving Car Route Planner and Safety Checker:\n\n"+
-                        "1. Click on the map to select a starting point.\n" +
-                        "2. Click a second location to set the destination\n" +
-                        "3. Press 'Plan Route' button to calculate the fastest path\n" +
-                        "4. Use 'Simulate Conditions' button to apply weather and traffic\n" +
-                        "5. Save or load routes from the File Menu",
+    private void instructions() {
+        JOptionPane.showMessageDialog(myPlannerDashboard,
+                "How to use Self-Driving Car Route Planner and Safety Checker:\n\n"
+                        + "1. Click on the map to select a starting point.\n"
+                        + "2. Click a second location to set the destination.\n"
+                        + "3. Press 'Directions' to calculate the fastest path.\n"
+                        + "4. Use 'Simulate Conditions' to apply weather and traffic.\n"
+                        + "5. Save or load routes from the File menu.",
                 "Instructions",
                 JOptionPane.INFORMATION_MESSAGE);
     }
-
-    private void simulateConditions(){
-        myPlannerDashboard.showSimulationPanel();
-//        JOptionPane.showMessageDialog(myPlannerDashboard, "Simulate Conditions for Car Route Planner",
-//                "Simulate Conditions",
-//                JOptionPane.INFORMATION_MESSAGE);
-        //model.something
-        //view.something
-    }
-
-    // called when user hits Apply in the simulation panel
-    private void applyConditions() {
-        SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
-        Environment selectedWeather = simPanel.getSelectedWeather();
-        double trafficDensity       = simPanel.getTrafficDensity();
-
-        // apply weather and traffic to every road in the graph
-        for (Road road : myGraph.getRoads()) {
-            myEnvironmentSimulator.applyWeatherRoad(selectedWeather, road);
-            myEnvironmentSimulator.applyTrafficRoad(road, trafficDensity);
-        }
-
-        // update the safety log so the user sees what was applied
-        myPlannerDashboard.updateSafetyLog(
-                "Conditions applied:\n" +
-                        "  Weather: " + selectedWeather.name() +
-                        "  (risk: " + selectedWeather.getRiskFactor() + ")\n" +
-                        "  Traffic density: " + (int)(trafficDensity * 100) + "%\n\n" +
-                        "Recalculate your route to see updated safety results."
-        );
-    }
-
-    // called when user hits Reset in the simulation panel
-    private void resetConditions() {
-        myEnvironmentSimulator.resetConditions(myGraph);
-        myPlannerDashboard.getSimulationPanel().resetControls();
-        myPlannerDashboard.updateSafetyLog(
-                "All conditions reset to default.\n" +
-                        "Roads are clear with no traffic."
-        );
-    }
-
-    //controller listens to view
-    private void addMenuBarListeners(){
-        myPlannerDashboard.addAboutListener(theEvent -> about());
-        myPlannerDashboard.addExitListener(theEvent -> exit());
-
-        myPlannerDashboard.addInstructionsListener(theEvent -> instructions());
-        myPlannerDashboard.addLoadRouteListener(theEvent -> loadRoute());
-        myPlannerDashboard.addSaveRouteListener(theEvent -> saveRoute());
-    }
-
-    //controller listens to view
-    private void addControlPanelListeners(){
-        myPlannerDashboard.addPlanRouteListener(theEvent -> planRoute());
-        myPlannerDashboard.addSimulateConditionsListener(theEvent -> simulateConditions());
-    }
-
-    private void addMapListener() {
-        myPlannerDashboard.setMapClickedListener(this::onMapClicked);
-    }
-
-    private void onMapClicked(final GeoPosition thePosition) {
-        myRoutePlanner.addPoint(thePosition);
-        myPlannerDashboard.setWaypoints(myRoutePlanner.getMyStartPoint(), myRoutePlanner.getMyEndPoint());
-        updateStatusLog();
-    }
-
-    private void updateStatusLog() {
-        final StringBuilder sb = new StringBuilder();
-
-        final GeoPosition start = myRoutePlanner.getMyStartPoint();
-        final GeoPosition end = myRoutePlanner.getMyEndPoint();
-
-        if (start == null) {
-            sb.append("Click a point on the map to set the start.");
-        } else {
-            sb.append("Start:\n");
-            sb.append(String.format("  Lat: %.5f  Lon: %.5f%n",
-                    start.getLatitude(), start.getLongitude()));
-
-            if (end == null) {
-                sb.append("\nClick a second point to set the destination.");
-            } else {
-                sb.append("\nEnd:\n");
-                sb.append(String.format("  Lat: %.5f  Lon: %.5f%n",
-                        end.getLatitude(), end.getLongitude()));
-                sb.append("\nRoute ready — click 'Plan Route' to calculate.");
-            }
-        }
-
-        myPlannerDashboard.updateSafetyLog(sb.toString());
-    }
-
-    private void planRoute() {
-        if(!myRoutePlanner.routeSelected()) {
-            JOptionPane.showMessageDialog(myPlannerDashboard, "Click a start and end point on the map first",
-                    "No points on map selectd", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        myPlannerDashboard.updateSafetyLog("Calculating route...");
-        myRoutePlanner.calculateRoute();
-    }
-
-    private void onRouteCalculated(final PropertyChangeEvent theEvent) {
-        final List<GeoPosition> route = myRoutePlanner.getCalculatedRoute();
-
-        if (route == null || route.isEmpty()) {
-            JOptionPane.showMessageDialog(myPlannerDashboard,
-                    "No route could be found between those two points.\n"
-                            + "Try clicking locations that are on or near roads.",
-                    "Route Not Found", JOptionPane.WARNING_MESSAGE);
-            myPlannerDashboard.updateSafetyLog(
-                    "No route found. Try different start/end points.");
-            return;
-        }
-
-        // Draw the route line on the map
-        final RoutePainter painter = new RoutePainter(route, new Color(37, 99, 235));
-        myPlannerDashboard.setRoutePainter(painter);
-
-        // Re-draw pins on top of the route line
-        myPlannerDashboard.setWaypoints(
-                myRoutePlanner.getMyStartPoint(),
-                myRoutePlanner.getMyEndPoint());
-    }
-
-    @Override
-    public void propertyChange(final PropertyChangeEvent theEvent) {
-        switch (theEvent.getPropertyName()) {
-
-            case "routeUpdated":
-                final boolean routeReady = (Boolean) theEvent.getNewValue();
-                myPlannerDashboard.enabledGetDirections(routeReady);
-                break;
-
-            case "routeCalculated":
-                onRouteCalculated(theEvent);
-                break;
-
-            default:
-                break;
-
-        }
-    }
 }
-
-

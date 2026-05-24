@@ -16,6 +16,8 @@ public class SimulationPanel extends JDialog {
     // We divide by 100.0 when passing to EnvironmentSimulator to get 0.0-1.0
     private final JSlider myTrafficSlider;
     private final JLabel myTrafficLabel;
+    private JSlider myObstacleSlider;
+    private JLabel myObstacleLabel;
 
     // Buttons
     private final JButton myApplyButton;
@@ -155,6 +157,8 @@ public class SimulationPanel extends JDialog {
         centerPanel.add(Box.createVerticalStrut(10));
         centerPanel.add(trafficPanel);
         centerPanel.add(Box.createVerticalStrut(10));
+        centerPanel.add(buildObstacleSection());
+        centerPanel.add(Box.createVerticalStrut(10));
         centerPanel.add(previewPanel);
 
         add(centerPanel, BorderLayout.CENTER);
@@ -166,6 +170,37 @@ public class SimulationPanel extends JDialog {
 
         // Close button just hides the dialog, doesn't destroy it
         myCloseButton.addActionListener(e -> setVisible(false));
+    }
+
+    private JPanel buildObstacleSection() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(new TitledBorder("Road Obstacles"));
+
+        JPanel sliderLabels = new JPanel(new BorderLayout());
+        sliderLabels.add(new JLabel("None"), BorderLayout.WEST);
+        sliderLabels.add(new JLabel("Many", SwingConstants.RIGHT), BorderLayout.EAST);
+
+        myObstacleSlider = new JSlider(0, 100, 0);
+        myObstacleSlider.setMajorTickSpacing(25);
+        myObstacleSlider.setMinorTickSpacing(5);
+        myObstacleSlider.setPaintTicks(true);
+
+        myObstacleLabel = new JLabel("Roads blocked: 0%", SwingConstants.CENTER);
+
+        myObstacleSlider.addChangeListener(e -> {
+            myObstacleLabel.setText("Roads blocked: " + myObstacleSlider.getValue() + "%");
+        });
+
+        panel.add(myObstacleLabel, BorderLayout.NORTH);
+        panel.add(myObstacleSlider, BorderLayout.CENTER);
+        panel.add(sliderLabels, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    // Returns what percentage of roads should be randomly blocked (0.0 to 1.0)
+    public double getObstacleDensity() {
+        return myObstacleSlider.getValue() / 30.0;
     }
 
     // Returns whichever weather condition is currently selected
@@ -182,6 +217,7 @@ public class SimulationPanel extends JDialog {
     public void resetControls() {
         myWeatherComboBox.setSelectedItem(Environment.CLEAR);
         myTrafficSlider.setValue(0);
+        myObstacleSlider.setValue(0);
     }
 
     // Listeners — controller wires these up

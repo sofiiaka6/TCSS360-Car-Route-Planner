@@ -35,9 +35,10 @@ public class Road {
     public Intersection getOtherEnd(Intersection thePrevIntersection) {
         if (thePrevIntersection.equals(myStart)) {
             return myEnd;
-        } else {
+        } else if (thePrevIntersection.equals(myEnd)) {
             return myStart;
         }
+        return null;
     }
 
     public double getDistanceInMiles() {
@@ -124,6 +125,12 @@ public class Road {
     // combining weather risk and traffic density.
     public double getCombinedRiskFactor() {
         return myCondition.getRiskFactor() + myTrafficDensity;
+    }
+
+    // Returns true if conditions make this road effectively undriveable
+    // Used to warn user before showing broken time calculations
+    public boolean isEffectivelyUndriveable() {
+        return getEffectiveSpeed() < 2.0; // under 2mph is not realistic
     }
 
     @Override
