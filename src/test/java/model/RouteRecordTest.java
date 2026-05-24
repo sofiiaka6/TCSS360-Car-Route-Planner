@@ -1,56 +1,52 @@
 package model;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class RouteRecordTest {
 
-    @Test
-    void getMyID() {
+    RouteRecord routeRecord;
+    List<String> hazards;
+
+    @BeforeEach
+    void setUp() {
+        hazards = List.of("Route has blocked roads.", "Route has blocked intersections.");
+        routeRecord = new RouteRecord(1, "1", "2", 2.5, 1.0, hazards);
     }
 
     @Test
-    void setMyID() {
+    void getMyID() {
+        assertEquals(1, routeRecord.getMyID());
     }
 
     @Test
     void getMyStartLabel() {
-    }
-
-    @Test
-    void setMyStartLabel() {
+        assertEquals("1", routeRecord.getMyStartLabel());
     }
 
     @Test
     void getMyEndLabel() {
-    }
-
-    @Test
-    void setMyEndLabel() {
+        assertEquals("2", routeRecord.getMyEndLabel());
     }
 
     @Test
     void getMyDistance() {
-    }
-
-    @Test
-    void setMyDistance() {
+        assertEquals(2.5, routeRecord.getMyDistance());
     }
 
     @Test
     void getMyDuration() {
-    }
-
-    @Test
-    void setMyDuration() {
+        assertEquals(1.0, routeRecord.getMyDuration());
     }
 
     @Test
     void getMyHazards() {
+        assertEquals(hazards, routeRecord.getMyHazards());
     }
 
-    @Test
-    void setMyHazards() {
-    }
 }

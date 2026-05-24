@@ -36,6 +36,20 @@ public class DatabaseManager {
         }
     }
 
+    //for testing, can't add records to app database
+    public DatabaseManager(String theURL) throws SQLException {
+        try {
+            Class.forName("org.sqlite.JDBC");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("SQLite JDBC driver not found", e);
+        }
+        myDatabaseURL = theURL;
+        myConnection = DriverManager.getConnection(myDatabaseURL);
+        try (var stmt = myConnection.createStatement()) {
+            stmt.execute(createTable());
+        }
+    }
+
     //getter for running queries
     public Connection getConnection() {
         return myConnection;
@@ -83,9 +97,10 @@ public class DatabaseManager {
     }
 
     //+ loadAllRoutes(): List
-    public void loadAllRoutes() {
+    public List<RouteRecord> loadAllRoutes() {
         //SELECT * FROM routes;
         var sql = "SELECT * FROM routes;";
+        List<RouteRecord> routes = new ArrayList<>();
 
         try (var statement = myConnection.createStatement();
              //result set
@@ -93,31 +108,41 @@ public class DatabaseManager {
 
             //goes through each line in the table
             while (rs.next()) {
-                //formatting
-                System.out.printf("%-5s%-20s%-20s%-12s%-12s%-30s%n",
-                        //get value from ID column, etc.
+
+                String unformatted = rs.getString("Hazards");
+                List<String> hazards = new ArrayList<>();
+
+                if (unformatted != null && !unformatted.isEmpty()) {
+                    String formatted = unformatted.replace("[", "").replace("]", "");
+                    for (String h : formatted.split(",")) {
+                        hazards.add(h.trim());
+                    }
+                }
+
+                routes.add(new RouteRecord(
                         rs.getInt("ID"),
                         rs.getString("Start"),
                         rs.getString("End"),
                         rs.getDouble("Distance"),
-                        rs.getString("Duration"),
-                        rs.getString("Hazards")
-                );
+                        rs.getDouble("Duration"),
+                        hazards
+                ));
             }
 
         } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
-
+        return routes;
         //myChanges.firePropertyChange("loadRoute", , );
     }
 
     //+ getHazardsByRouteId(id: int): List
-    public void getHazardsByRouteId(final int theID) {
+    public List<String> getHazardsByRouteId(final int theID) {
         //SELECT myHazards FROM routes
         //WHERE myID = theID;
 
         var sql = "SELECT Hazards FROM routes WHERE ID = ?;";
+        List<String> hazards = new ArrayList<>();
 
         try (var pstmt = myConnection.prepareStatement(sql)) {
 
@@ -127,22 +152,21 @@ public class DatabaseManager {
             var rs = pstmt.executeQuery();
 
             //goes through each line in output
-            while (rs.next()) {
+            if (rs.next()) {
                 //format [hazard, hazard, hazard]
-                var output = rs.getString("Hazards");
+                String output = rs.getString("Hazards");
                 //replace brackets with empty
-                var formatted = output.replace("[", "").replace("]", "");
-                //split on commas
-                var hazards = formatted.split(",");
-                for (var hazard : hazards) {
-                    //trim and print hazards
-                    System.out.println(hazard.trim());
+                if (output != null && !output.isEmpty()) {
+                    String formatted = output.replace("[", "").replace("]", "");
+                    for (String h : formatted.split(",")) {
+                        hazards.add(h.trim());
+                    }
                 }
             }
-
         } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
+        return hazards;
     }
 
     //+ compareRouteTimes(id1: int, id2: int): double

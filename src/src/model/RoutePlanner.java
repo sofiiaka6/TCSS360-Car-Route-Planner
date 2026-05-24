@@ -256,7 +256,6 @@ public class RoutePlanner extends AbstractModel {
             return positions;
         }
 
-        positions.add(myStartPoint);
 
         Intersection current = myMapGraph.getNearestIntersection(myStartPoint.getLatitude(), myStartPoint.getLongitude());
 

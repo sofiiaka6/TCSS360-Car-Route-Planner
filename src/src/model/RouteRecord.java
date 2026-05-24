@@ -26,48 +26,24 @@ public class RouteRecord {
         return myID;
     }
 
-    public void setMyID(int theID) {
-        this.myID = theID;
-    }
-
     public String getMyStartLabel() {
         return myStartLabel;
-    }
-
-    public void setMyStartLabel(String theStartLabel) {
-        this.myStartLabel = theStartLabel;
     }
 
     public String getMyEndLabel() {
         return myEndLabel;
     }
 
-    public void setMyEndLabel(String theEndLabel) {
-        this.myEndLabel = theEndLabel;
-    }
-
     public double getMyDistance() {
         return myDistance;
-    }
-
-    public void setMyDistance(double theDistance) {
-        this.myDistance = theDistance;
     }
 
     public double getMyDuration() {
         return myDuration;
     }
 
-    public void setMyDuration(double theDuration) {
-        this.myDuration = theDuration;
-    }
-
     public List<String> getMyHazards() {
         return myHazards;
-    }
-
-    public void setMyHazards(List<String> theHazards) {
-        this.myHazards = theHazards;
     }
 
 }
