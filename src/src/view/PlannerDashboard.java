@@ -52,7 +52,9 @@ public class PlannerDashboard extends JFrame {
         setVisible(true);
     }
 
-
+    public void setObstaclePainter(final ObstaclePainter thePainter) {
+        myMapPanel.setObstaclePainter(thePainter);
+    }
 
     public MapPanel getMapPanel() {
         return myMapPanel;
@@ -89,7 +91,6 @@ public class PlannerDashboard extends JFrame {
         mySafetyPanel.updateRouteInfo(
                 theDistanceMiles, theTravelTimeHours, theAvgRisk);
     }
-
 
 
     public void updateConditions(final Environment theWeather,

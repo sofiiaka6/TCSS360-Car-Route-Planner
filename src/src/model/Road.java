@@ -127,6 +127,12 @@ public class Road {
         return myCondition.getRiskFactor() + myTrafficDensity;
     }
 
+    // Returns true if conditions make this road effectively undriveable
+    // Used to warn user before showing broken time calculations
+    public boolean isEffectivelyUndriveable() {
+        return getEffectiveSpeed() < 2.0; // under 2mph is not realistic
+    }
+
     @Override
     public String toString() {
         return myStart.getLabel() + " → " + myEnd.getLabel() +
