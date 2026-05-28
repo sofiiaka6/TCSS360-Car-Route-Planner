@@ -23,11 +23,9 @@ public class SafetyChecker {
 
     public SafetyChecker(MapGraph theGraph) {
         myGraph = theGraph;
-//        myRoutePlanner = theRoutePlanner;
         myPlannedRoads = new ArrayList<>();
         myPlannedIntersections = new ArrayList<>();
         myHazards = new ArrayList<>();
-        // myPlannedRoute = new ArrayList<Road>();
     }
 
     // Call this every time a new route is calculated
@@ -276,7 +274,9 @@ public class SafetyChecker {
         for (Road road : myPlannedRoads) {
             boolean badWeather = road.getCondition().getRiskFactor() >= 0.5;
             boolean heavyTraffic = road.getTrafficDensity() >= 0.5;
-            if (badWeather && heavyTraffic) return true;
+            if (badWeather && heavyTraffic) {
+                return true;
+            }
         }
         return false;
     }

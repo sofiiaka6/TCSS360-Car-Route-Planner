@@ -170,9 +170,9 @@ public class CarPlannerController implements PropertyChangeListener {
 
         }
 
-
         // Update the Conditions section in the safety panel
         myPlannerDashboard.updateConditions(selectedWeather, trafficPercent);
+        myPlannerDashboard.getSimulationPanel().setVisible(false);
         // Recalculate route automatically so stats update immediately
         if (myRoutePlanner.routeSelected()) {
             myRoutePlanner.calculateRoute();
@@ -188,7 +188,7 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.resetConditionsDisplay();
         myPlannerDashboard.updateSafetyLog("Conditions reset — roads are clear with no traffic.");
         myPlannerDashboard.setObstaclePainter(new ObstaclePainter(new ArrayList<>()));
-
+        myPlannerDashboard.getSimulationPanel().setVisible(false);
         // Recalculate if a route is active so stats refresh
         if (myRoutePlanner.routeSelected()) {
             myRoutePlanner.calculateRoute();
@@ -205,7 +205,27 @@ public class CarPlannerController implements PropertyChangeListener {
                 myPlannerDashboard.enabledGetDirections(
                         (Boolean) theEvent.getNewValue());
                 break;
-
+            case "alternativeFound":
+                // Show popup before routeCalculated fires and draws the route
+                boolean found = (Boolean) theEvent.getNewValue();
+                if (found) {
+                    JOptionPane.showMessageDialog(
+                            myPlannerDashboard,
+                            "The original route was unsafe.\n"
+                                    + "An alternative safer route has been found and will be displayed.",
+                            "Alternative Route Found",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                } else {
+                    JOptionPane.showMessageDialog(
+                            myPlannerDashboard,
+                            "The original route was unsafe, but no safer alternative could be found.\n"
+                                    + "The original route will be displayed — proceed with caution.",
+                            "No Safe Alternative",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
+                break;
             case "routeCalculated":
                 onRouteCalculated(theEvent);
                 break;
@@ -288,10 +308,10 @@ public class CarPlannerController implements PropertyChangeListener {
                 totalDistanceMiles,
                 totalTimeHours,
                 roads.size(),
-                mySafetyChecker.getAverageRiskFactor());
+                safetyChecker.getAverageRiskFactor());
 
         // Update safety report
-        myPlannerDashboard.updateSafetyReport(mySafetyChecker.getHazards());
+        myPlannerDashboard.updateSafetyReport(safetyChecker.getHazards());
     }
 
     public void updateStatusLog() {

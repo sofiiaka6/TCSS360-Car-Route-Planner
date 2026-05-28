@@ -108,7 +108,6 @@ public class MapPanel extends JPanel {
 
     public void clearAll() {
         myRoutePainter = null;
-        myObstaclePainter = null;
         myStartPoint = null;
         myEndPoint = null;
 
