@@ -187,8 +187,8 @@ public class SafetyPanel extends JPanel {
 
     public void resetRouteInfo() {
         myDistanceLabel.setText("Distance: —");
-        myTravelTimeLabel.setText("Est. time: —");
-        myAvgRiskLabel.setText("Avg risk: —");
+        myTravelTimeLabel.setText("Estimate time: —");
+        myAvgRiskLabel.setText("Average risk: —");
         myAvgRiskLabel.setForeground(UIManager.getColor("Label.foreground"));
     }
 

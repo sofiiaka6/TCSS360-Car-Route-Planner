@@ -23,26 +23,36 @@ public class PlannerDashboard extends JFrame {
         setTitle("Self-Driving Car Route Planner and Safety Checker");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        final int width = (int) (myScreenSize.width * 0.9);
-        final int height = (int) (myScreenSize.height * 0.9);
+        final int width = (int) (myScreenSize.width * 0.70);
+        final int height = (int) (myScreenSize.height * 0.80);
 
         myControlPanel    = new ControlPanel();
+
+        styleButtons(myControlPanel.getSimulateConditions());
+        styleButtons(myControlPanel.getGetDirections());
+        styleButtons(myControlPanel.getClear());
+
         myMenuBar         = new MenuBar();
         setJMenuBar(myMenuBar);
 
         // Left sidebar — control buttons stacked vertically
         JPanel sidebar = new JPanel();
-        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.X_AXIS));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
+
         sidebar.add(myControlPanel.getSimulateConditions());
+       sidebar.add(Box.createHorizontalStrut(10));
         sidebar.add(myControlPanel.getGetDirections());   // renamed getter
+        sidebar.add(Box.createHorizontalStrut(10));
         sidebar.add(myControlPanel.getClear());
 
         myMapPanel        = new MapPanel();
+
         mySafetyPanel     = new SafetyPanel();
         mySimulationPanel = new SimulationPanel(this);
 
         setLayout(new BorderLayout());
-        add(sidebar,        BorderLayout.WEST);
+        add(sidebar,        BorderLayout.NORTH);
         add(myMapPanel,     BorderLayout.CENTER);
         add(mySafetyPanel,  BorderLayout.SOUTH);
 
@@ -122,6 +132,19 @@ public class PlannerDashboard extends JFrame {
         mySimulationPanel.setVisible(true);
     }
 
+    private void styleButtons(final JButton theButton) {
+        Dimension size = new Dimension(190, 42);
+
+        theButton.setPreferredSize(size);
+        theButton.setMinimumSize(size);
+        theButton.setMaximumSize(size);
+
+        theButton.setFocusPainted(false);
+        theButton.setHorizontalAlignment(SwingConstants.LEFT);
+        theButton.setHorizontalTextPosition(SwingConstants.RIGHT);
+        theButton.setIconTextGap(6);
+
+    }
 
 
     public void addSaveRouteListener(final ActionListener theListener) {

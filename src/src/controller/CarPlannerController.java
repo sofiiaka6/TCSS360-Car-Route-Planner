@@ -78,21 +78,31 @@ public class CarPlannerController implements PropertyChangeListener {
         // If both points are already set, clicking starts a fresh route
         if (myRoutePlanner.getMyStartPoint() != null
                 && myRoutePlanner.getMyEndPoint() != null) {
+            myRoutePlanner.clearPoints();
             myPlannerDashboard.clearMap();
         }
 
         Intersection nearest = myGraph.getNearestIntersection(
-                thePosition.getLatitude(), thePosition.getLongitude());
+                thePosition.getLatitude(),
+                thePosition.getLongitude()
+        );
 
         if (nearest == null) {
+            myPlannerDashboard.updateSafetyLog(
+                    "No nearby road/intersection found. Try clicking closer to a road."
+            );
             return;
         }
 
+        // IMPORTANT:
+        // Keep the visible pin exactly where the user clicked.
+        // Do NOT snap the pin here.
         myRoutePlanner.addPoint(thePosition);
 
         myPlannerDashboard.setWaypoints(
                 myRoutePlanner.getMyStartPoint(),
-                myRoutePlanner.getMyEndPoint());
+                myRoutePlanner.getMyEndPoint()
+        );
 
         updateStatusLog();
     }
@@ -195,6 +205,17 @@ public class CarPlannerController implements PropertyChangeListener {
         }
     }
 
+    private Color getRouteColor(final double theRisk) {
+        if(theRisk < 0.3) {
+            return new Color(0, 160, 0); // safe = green
+        }  else if(theRisk < 0.6) {
+            return new Color(230, 150, 0); // moderate = orange
+        } else {
+            return Color.RED; // high = red
+        }
+
+    }
+
     // ── Property change handler ───────────────────────────────────────────────
 
     @Override
@@ -247,9 +268,10 @@ public class CarPlannerController implements PropertyChangeListener {
             return;
         }
 
-        // Draw the route
+        Color routeColor = getRouteColor(mySafetyChecker.getAverageRiskFactor());
         myPlannerDashboard.setRoutePainter(
-                new RoutePainter(route, new Color(37, 99, 235)));
+                new RoutePainter(route, routeColor));
+
         myPlannerDashboard.setWaypoints(
                 myRoutePlanner.getMyStartPoint(),
                 myRoutePlanner.getMyEndPoint());

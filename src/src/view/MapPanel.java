@@ -44,7 +44,7 @@ public class MapPanel extends JPanel {
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         myMapViewer.setTileFactory(tileFactory);
         //copy coordinates from openstreetmap City:Tacoma
-        // need to change it so that we can load from a database instead
+
         GeoPosition tacoma = new GeoPosition(47.24947, -122.45750);
 
 
