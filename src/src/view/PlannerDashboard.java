@@ -41,9 +41,9 @@ public class PlannerDashboard extends JFrame {
         sidebar.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
 
         sidebar.add(myControlPanel.getSimulateConditions());
-       sidebar.add(Box.createHorizontalStrut(10));
+        sidebar.add(Box.createHorizontalStrut(20));
         sidebar.add(myControlPanel.getGetDirections());   // renamed getter
-        sidebar.add(Box.createHorizontalStrut(10));
+        sidebar.add(Box.createHorizontalStrut(20));
         sidebar.add(myControlPanel.getClear());
 
         myMapPanel        = new MapPanel();

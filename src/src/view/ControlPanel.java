@@ -18,7 +18,7 @@ public class ControlPanel {
                 getClass().getClassLoader().getResource("directions-icon-size_128.png"));
 
         Image scaled = original.getImage()
-                .getScaledInstance(10, 10, Image.SCALE_SMOOTH);
+                .getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 
         myGetDirections = new JButton(
                 "Directions",
