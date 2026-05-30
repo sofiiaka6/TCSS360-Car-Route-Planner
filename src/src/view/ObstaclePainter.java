@@ -19,7 +19,7 @@ public class ObstaclePainter implements Painter<JXMapViewer> {
     private BufferedImage myObstacleImage;
 
     // Icon size on the map in pixels
-    private static final int ICON_SIZE = 24;
+    private static final int ICON_SIZE = 10;
 
     public ObstaclePainter(final List<GeoPosition> thePositions) {
         myObstaclePositions = new ArrayList<>(thePositions);

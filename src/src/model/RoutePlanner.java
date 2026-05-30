@@ -89,6 +89,7 @@ public class RoutePlanner extends AbstractModel {
 
         // Run A* algorithm
         List<Road> path = findRoute(start, end);
+        System.out.println("First " + path + " not an alt");
 
         if (path.isEmpty()) {
             System.out.println("No route found between selected points.");
@@ -111,6 +112,7 @@ public class RoutePlanner extends AbstractModel {
             if (alternative != null && !alternative.isEmpty()) {
                 System.out.println("Alternative route found.");
                 path = alternative;
+                System.out.println("Alt " + path + " not an alt");
                 // Re-analyze the alternative so hazards list is up to date
                 List<Intersection> altIntersections = new ArrayList<>();
                 for (Road road : path) {
@@ -269,38 +271,38 @@ public class RoutePlanner extends AbstractModel {
     private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
         List<GeoPosition> positions = new ArrayList<>();
 
-//        positions.add(myStartPoint);
-
         if (thePath.isEmpty()) {
             return positions;
         }
 
         positions.add(myStartPoint);
 
-        Intersection current = myMapGraph.getNearestIntersection(myStartPoint.getLatitude(), myStartPoint.getLongitude());
+        // Read the start intersection directly from the first road
+        // instead of re-snapping from the click position.
+        // Re-snapping causes null from getOtherEnd() when the snapped node
+        // doesn't match either end of the first road.
+        Intersection current = thePath.get(0).getStart();
 
         for (Road road : thePath) {
-            Intersection next = road.getOtherEnd(current);
-            positions.add(new GeoPosition(
-                    next.getX(),
-                    next.getY()
-            ));
+            Intersection next;
+
+            if (road.getStart().equals(current)) {
+                next = road.getEnd();
+            } else if (road.getEnd().equals(current)) {
+                next = road.getStart();
+            } else {
+                current = road.getStart();
+                next = road.getEnd();
+            }
+
+            positions.add(new GeoPosition(next.getX(), next.getY()));
             current = next;
         }
 
-//        // Add the final endpoint
-//        if (!thePath.isEmpty()) {
-//            Road last = thePath.get(thePath.size() - 1);
-//            positions.add(new GeoPosition(
-//                    last.getEnd().getX(),
-//                    last.getEnd().getY()
-//            ));
-//        }
-
         positions.add(myEndPoint);
-
         return positions;
     }
+
 
 
     public List<GeoPosition> getCalculatedRoute() {
