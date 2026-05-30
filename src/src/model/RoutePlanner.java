@@ -269,33 +269,20 @@ public class RoutePlanner extends AbstractModel {
     private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
         List<GeoPosition> positions = new ArrayList<>();
 
-//        positions.add(myStartPoint);
-
-        if (thePath.isEmpty()) {
+        if (thePath == null || thePath.isEmpty()) {
             return positions;
         }
 
         positions.add(myStartPoint);
 
-        Intersection current = myMapGraph.getNearestIntersection(myStartPoint.getLatitude(), myStartPoint.getLongitude());
-
         for (Road road : thePath) {
-            Intersection next = road.getOtherEnd(current);
-            positions.add(new GeoPosition(
-                    next.getX(),
-                    next.getY()
-            ));
-            current = next;
-        }
+            Intersection end = road.getEnd();
 
-//        // Add the final endpoint
-//        if (!thePath.isEmpty()) {
-//            Road last = thePath.get(thePath.size() - 1);
-//            positions.add(new GeoPosition(
-//                    last.getEnd().getX(),
-//                    last.getEnd().getY()
-//            ));
-//        }
+            positions.add(new GeoPosition(
+                    end.getX(),
+                    end.getY()
+            ));
+        }
 
         positions.add(myEndPoint);
 

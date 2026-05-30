@@ -47,7 +47,6 @@ public class PlannerDashboard extends JFrame {
         sidebar.add(myControlPanel.getClear());
 
         myMapPanel        = new MapPanel();
-
         mySafetyPanel     = new SafetyPanel();
         mySimulationPanel = new SimulationPanel(this);
 
@@ -144,6 +143,10 @@ public class PlannerDashboard extends JFrame {
         theButton.setHorizontalTextPosition(SwingConstants.RIGHT);
         theButton.setIconTextGap(6);
 
+    }
+
+    public void setRouteInfoPainter(final RouteInfoPainter thePainter) {
+        myMapPanel.setRouteInfoPainter(thePainter);
     }
 
 

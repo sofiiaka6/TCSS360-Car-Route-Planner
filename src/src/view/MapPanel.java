@@ -21,6 +21,7 @@ public class MapPanel extends JPanel {
     private JXMapViewer myMapViewer;
     private RoutePainter myRoutePainter;
     private ObstaclePainter myObstaclePainter;
+    private RouteInfoPainter myRouteInfoPainter;
 
     //takes an input and does something but returns nothing
     private Consumer<GeoPosition> myMapClickListener;
@@ -108,6 +109,7 @@ public class MapPanel extends JPanel {
 
     public void clearAll() {
         myRoutePainter = null;
+        myRouteInfoPainter = null;
         myStartPoint = null;
         myEndPoint = null;
 
@@ -134,6 +136,10 @@ public class MapPanel extends JPanel {
         if (myObstaclePainter != null) {
             compound.addPainter(myObstaclePainter);
         }
+        if (myRouteInfoPainter != null) {
+            compound.addPainter(myRouteInfoPainter);
+        }
+
         myMapViewer.setOverlayPainter(compound);
         myMapViewer.repaint();
     }
@@ -151,7 +157,10 @@ public class MapPanel extends JPanel {
         myMapClickListener = theListener;
     }
 
-
+    public void setRouteInfoPainter(final RouteInfoPainter thePainter) {
+        myRouteInfoPainter = thePainter;
+        updatePainters();
+    }
 
 
 
