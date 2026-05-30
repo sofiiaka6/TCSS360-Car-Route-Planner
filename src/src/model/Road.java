@@ -12,6 +12,7 @@ public class Road {
     private Environment myCondition;
     private boolean myIsBlocked;
     private double myTrafficDensity;
+    private TurnSharpness myTurnSharpness;
 
     public Road(Intersection theStart, Intersection theEnd,
                 double theDistanceInMiles, int theSpeedLimit) {
@@ -22,6 +23,7 @@ public class Road {
         myCondition = Environment.CLEAR; // no/clear weather by default
         myIsBlocked = false;
         myTrafficDensity  = 0.0;
+        myTurnSharpness = TurnSharpness.STRAIGHT;
     }
 
     public Intersection getStart() {
@@ -121,10 +123,18 @@ public class Road {
         return myDistanceInMiles / effectiveSpeed;
     }
 
+    public TurnSharpness getTurnSharpness() {
+        return myTurnSharpness;
+    }
+
+    public void setTurnSharpness(TurnSharpness theTurnSharpness) {
+        myTurnSharpness = theTurnSharpness;
+    }
+
     // Returns the total risk for this specific road segment,
     // combining weather risk and traffic density.
     public double getCombinedRiskFactor() {
-        return myCondition.getRiskFactor() + myTrafficDensity;
+        return myCondition.getRiskFactor() + myTrafficDensity + myTurnSharpness.getRiskFactor();
     }
 
     // Returns true if conditions make this road effectively undriveable

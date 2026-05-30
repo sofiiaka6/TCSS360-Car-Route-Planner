@@ -21,17 +21,17 @@ class TurnSharpnessTest {
 
     @Test
     void getRiskFactor_gentle() {
-        assertEquals(1.0, TurnSharpness.GENTLE.getRiskFactor());
+        assertEquals(0.1, TurnSharpness.GENTLE.getRiskFactor());
     }
 
     @Test
     void getRiskFactor_sharp() {
-        assertEquals(1.5, TurnSharpness.SHARP.getRiskFactor());
+        assertEquals(0.15, TurnSharpness.SHARP.getRiskFactor());
     }
 
     @Test
     void getRiskFactor_hairpin() {
-        assertEquals(2.0, TurnSharpness.HAIRPIN.getRiskFactor());
+        assertEquals(0.2, TurnSharpness.HAIRPIN.getRiskFactor());
     }
 
     @Test

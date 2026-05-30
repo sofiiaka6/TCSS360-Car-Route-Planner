@@ -68,9 +68,6 @@ public class RoutePlanner extends AbstractModel {
             return;
         }
 
-        System.out.println("Calculating route from " + myStartPoint + " to " + myEndPoint);
-
-
         final GeoPosition oldStartPoint = myStartPoint;
         myChanges.firePropertyChange("routeStart", oldStartPoint, myStartPoint);
         final GeoPosition oldEndPoint = myEndPoint;
@@ -97,20 +94,10 @@ public class RoutePlanner extends AbstractModel {
             return;
         }
 
-        // Check safety and use alternative if unsafe
-//        if (!mySafetyChecker.isRouteSafe()) {
-//            System.out.println("Route is unsafe, looking for alternative...");
-//            List<Road> alternative = mySafetyChecker.suggestAlternative();
-//            if (alternative != null && !alternative.isEmpty()) {
-//                path = alternative;
-//            }
-//        }
         // If route is unsafe, try to find a safer alternative
         if (!mySafetyChecker.isRouteSafe()) {
-            System.out.println("Route is unsafe, looking for alternative...");
             List<Road> alternative = mySafetyChecker.suggestAlternative();
             if (alternative != null && !alternative.isEmpty()) {
-                System.out.println("Alternative route found.");
                 path = alternative;
                 // Re-analyze the alternative so hazards list is up to date
                 List<Intersection> altIntersections = new ArrayList<>();

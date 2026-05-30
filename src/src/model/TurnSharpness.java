@@ -3,9 +3,9 @@ package model;
 public enum TurnSharpness {
 
     STRAIGHT(0.0),
-    GENTLE(1.0),
-    SHARP(1.5),
-    HAIRPIN(2.0);
+    GENTLE(0.1),
+    SHARP(0.15),
+    HAIRPIN(0.2);
 
     private final double myRiskFactor;
 

@@ -188,17 +188,25 @@ public class SafetyChecker {
     public boolean hasSharpTurns() {
         if (myPlannedIntersections.size() < 3) return false;
 
+        boolean foundSharp = false;
+
         for (int i = 0; i < myPlannedIntersections.size() - 2; i++) {
             Intersection pointA = myPlannedIntersections.get(i);
             Intersection pointB = myPlannedIntersections.get(i + 1);
             Intersection pointC = myPlannedIntersections.get(i + 2);
 
             TurnSharpness turn = classifyTurn(pointA, pointB, pointC);
+
+            //set turn sharpness
+            if (i < myPlannedRoads.size()) {
+                myPlannedRoads.get(i).setTurnSharpness(turn);
+            }
+
             if (turn == TurnSharpness.SHARP || turn == TurnSharpness.HAIRPIN) {
-                return true;
+                foundSharp = true;
             }
         }
-        return false;
+        return foundSharp;
     }
 
     // Returns a list of all turns classified — useful for the GUI

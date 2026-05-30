@@ -24,6 +24,11 @@ class DatabaseManagerTest {
 
     }
 
+    @Test
+    void loadAllRoutesEmpty() throws SQLException {
+        assertTrue(dbm.loadAllRoutes().isEmpty());
+    }
+
     //also tests loadAllRoutes
     @Test
     void saveRoute() throws SQLException {
@@ -39,12 +44,45 @@ class DatabaseManagerTest {
 
     }
 
-
     @Test
-    void getHazardsByRouteId() {
+    void saveRouteThenLoadRoute() throws SQLException {
+
+        dbm.saveRoute(new RouteRecord(7, "1", "2", 3.5, 2.0, List.of()));
+
+        RouteRecord r = dbm.loadAllRoutes().get(0);
+
+        assertEquals(7, r.getMyID());
+        assertEquals("1", r.getMyStartLabel());
+        assertEquals("2", r.getMyEndLabel());
+        assertEquals(3.5, r.getMyDistance());
+        assertEquals(2.0, r.getMyDuration());
+        assertTrue(r.getMyHazards().isEmpty());
+    }
+
+    //make sure routes are mapped correctly to database
+    @Test
+    void saveRouteWithHazards() throws SQLException {
+
+        dbm.saveRoute(new RouteRecord(1, "A", "B", 5.0, 10.0, List.of("ice", "fog")));
+        RouteRecord r = dbm.loadAllRoutes().get(0);
+
+        assertEquals(List.of("ice", "fog"), r.getMyHazards());
     }
 
     @Test
-    void compareRouteTimes() {
+    void getNextIdEmptyDatabase() throws SQLException {
+
+        assertEquals(1, dbm.getNextId());
+
     }
+
+    @Test
+    void getNextIdAfterInserts() throws SQLException {
+
+        dbm.saveRoute(new RouteRecord(3, "1", "2", 1.0, 1.0, List.of()));
+        dbm.saveRoute(new RouteRecord(7, "3", "4", 1.0, 1.0, List.of()));
+
+        assertEquals(8, dbm.getNextId());
+    }
+
 }

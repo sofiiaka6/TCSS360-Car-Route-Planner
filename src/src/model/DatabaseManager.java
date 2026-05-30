@@ -8,14 +8,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DatabaseManager {
+public class DatabaseManager extends AbstractModel {
 
     //Connection is a JDBC object that keeps the connection to SQLite
     private Connection myConnection;
 
     private String myDatabaseURL;
-
-    private PropertyChangeSupport myChanges = new PropertyChangeSupport(this);
 
     //constructor
     public DatabaseManager() throws SQLException {
@@ -92,7 +90,7 @@ public class DatabaseManager {
             System.out.println(e.getMessage());
         }
 
-        //myChanges.firePropertyChange("saveRoute", , );
+        myChanges.firePropertyChange("routeSaved", null, theRoute);
 
     }
 
@@ -113,9 +111,11 @@ public class DatabaseManager {
                 List<String> hazards = new ArrayList<>();
 
                 if (unformatted != null && !unformatted.isEmpty()) {
-                    String formatted = unformatted.replace("[", "").replace("]", "");
-                    for (String h : formatted.split(",")) {
-                        hazards.add(h.trim());
+                    String formatted = unformatted.replace("[", "").replace("]", "").trim();
+                    if (!formatted.isEmpty()) {
+                        for (String h : formatted.split(",")) {
+                            hazards.add(h.trim());
+                        }
                     }
                 }
 
@@ -136,83 +136,26 @@ public class DatabaseManager {
         //myChanges.firePropertyChange("loadRoute", , );
     }
 
-    //+ getHazardsByRouteId(id: int): List
-    public List<String> getHazardsByRouteId(final int theID) {
-        //SELECT myHazards FROM routes
-        //WHERE myID = theID;
+    //sets correct ID to route
+    //starts at one and increments
 
-        var sql = "SELECT Hazards FROM routes WHERE ID = ?;";
-        List<String> hazards = new ArrayList<>();
+    public int getNextId() {
 
-        try (var pstmt = myConnection.prepareStatement(sql)) {
+        //selects max id from database and sets the next route to id + 1
+        var sql = "SELECT MAX(ID) FROM routes;";
 
-            pstmt.setInt(1, theID);
+        try (var statement = myConnection.createStatement();
 
-            //return set >> output from query
-            var rs = pstmt.executeQuery();
-
-            //goes through each line in output
-            if (rs.next()) {
-                //format [hazard, hazard, hazard]
-                String output = rs.getString("Hazards");
-                //replace brackets with empty
-                if (output != null && !output.isEmpty()) {
-                    String formatted = output.replace("[", "").replace("]", "");
-                    for (String h : formatted.split(",")) {
-                        hazards.add(h.trim());
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-        }
-        return hazards;
-    }
-
-    //+ compareRouteTimes(id1: int, id2: int): double
-    public void compareRouteTimes(final int theID1, final int theID2) {
-
-        var sql = "SELECT ID, Duration FROM routes WHERE ID = ? OR ID = ?;";
-
-        try (var pstmt = myConnection.prepareStatement(sql)) {
-
-            pstmt.setInt(1, theID1);
-            pstmt.setInt(2, theID2);
-
-            var rs = pstmt.executeQuery();
-
-            int id1 = 0;
-            int id2 = 0;
-            double time1 = 0;
-            double time2 = 0;
+             var rs = statement.executeQuery(sql)) {
 
             if (rs.next()) {
-                id1 = rs.getInt("ID");
-                time1 = rs.getDouble("Duration");
+                return rs.getInt(1) + 1;
             }
-
-            if (rs.next()) {
-                id2 = rs.getInt("ID");
-                time2 = rs.getDouble("Duration");
-            }
-
-            //print times
-            System.out.println("ID "+ id1 + " time: " + time1);
-            System.out.println("ID "+ id2 + " time: " + time2);
-
-            //compare
-            if (time1 > time2) {
-                System.out.println("ID " + id1 + " is faster.");
-            } else if (time2 > time1) {
-                System.out.println("ID " + id2 + " is faster.");
-            } else {
-                System.out.println("Both routes have the same duration.");
-            }
-
 
         } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
+        return 1;
     }
 
     public static interface PropertyChangeEnabled {
