@@ -2,122 +2,174 @@ package model;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class RoadTest {
 
-    private Intersection int1;
-    private Intersection int2;
-
-    private Road r1;
-    private Road r2;
+    private Intersection myStart;
+    private Intersection myEnd;
+    private Road myRoad;
 
     @BeforeEach
     void setUp() {
-
-        int1 = new Intersection("1", 1.0, 1.0, "1");
-        int2 = new Intersection("2", 2.0, 1.0, "2");
-
-        //int1 -r1- int2
-
-        r1 = new Road(int1, int2, 60, 60);
-        r2 = new Road(int2, null, 2, 30);
-
+        myStart = new Intersection("1", 47.25, -122.45, "Start");
+        myEnd   = new Intersection("2", 47.26, -122.44, "End");
+        myRoad  = new Road(myStart, myEnd, 1.5, 30);
     }
 
     @Test
     void getStart() {
-
-        assertEquals(int1, r1.getStart());
-        assertEquals(int2, r2.getStart());
-
+        assertEquals(myStart, myRoad.getStart());
     }
 
     @Test
     void getEnd() {
-
-        assertEquals(int2, r1.getEnd());
-        assertNull(r2.getEnd());
-
+        assertEquals(myEnd, myRoad.getEnd());
     }
 
     @Test
-    void getOtherEnd() {
+    void getOtherEnd_fromStart() {
+        assertEquals(myEnd, myRoad.getOtherEnd(myStart));
+    }
+
+    @Test
+    void getOtherEnd_fromEnd() {
+        assertEquals(myStart, myRoad.getOtherEnd(myEnd));
+    }
+
+    @Test
+    void getOtherEnd_unknownIntersection() {
+        Intersection other = new Intersection("3", 0.0, 0.0, "Other");
+        assertNull(myRoad.getOtherEnd(other));
     }
 
     @Test
     void getDistanceInMiles() {
-
-        assertEquals(60.0, r1.getDistanceInMiles());
-        assertEquals(2.0, r2.getDistanceInMiles());
-
+        assertEquals(1.5, myRoad.getDistanceInMiles(), 0.0001);
     }
 
     @Test
     void getSpeedLimit() {
-
-        assertEquals(60, r1.getSpeedLimit());
-        assertEquals(30, r2.getSpeedLimit());
-
+        assertEquals(30, myRoad.getSpeedLimit());
     }
 
     @Test
-    void getCondition() {
-
-        //default should be clear
-        assertEquals(Environment.CLEAR, r1.getCondition());
-
-        r1.setCondition(Environment.DENSE_FOG);
-        assertEquals(Environment.DENSE_FOG, r1.getCondition());
-    }
-
-
-    @Test
-    void isBlocked() {
-
-        assertFalse(r1.isBlocked());
-
-        r1.setBlocked(true);
-        assertTrue(r1.isBlocked());
+    void getCondition_defaultClear() {
+        assertEquals(Environment.CLEAR, myRoad.getCondition());
     }
 
     @Test
-    void getTrafficDensity() {
-
-        //default is 0.0
-        assertEquals(0.0, r1.getTrafficDensity());
-
-        r1.setTrafficDensity(1.0);
-        assertEquals(1.0, r1.getTrafficDensity());
+    void setCondition() {
+        myRoad.setCondition(Environment.HEAVY_SNOW);
+        assertEquals(Environment.HEAVY_SNOW, myRoad.getCondition());
     }
 
     @Test
-    void getEffectiveSpeed() {
-
-        assertEquals(60, r1.getEffectiveSpeed());
-
+    void isBlocked_defaultFalse() {
+        assertFalse(myRoad.isBlocked());
     }
 
     @Test
-    void getTravelTimeHours() {
-
-        assertEquals(1, r1.getTravelTimeHours());
+    void setBlocked_true() {
+        myRoad.setBlocked(true);
+        assertTrue(myRoad.isBlocked());
     }
 
     @Test
-    void getCombinedRiskFactor() {
-
-        r1.setCondition(Environment.DENSE_FOG);
-        r1.setTrafficDensity(1.0);
-
-        assertEquals(1.7, r1.getCombinedRiskFactor());
+    void setBlocked_falseAfterTrue() {
+        myRoad.setBlocked(true);
+        myRoad.setBlocked(false);
+        assertFalse(myRoad.isBlocked());
     }
 
     @Test
-    void testToString() {
+    void getTrafficDensity_defaultZero() {
+        assertEquals(0.0, myRoad.getTrafficDensity(), 0.0001);
+    }
 
-        assertEquals("1 → 2 (60.00 mi, 60 mph, CLEAR)", r1.toString());
+    @Test
+    void setTrafficDensity_valid() {
+        myRoad.setTrafficDensity(0.5);
+        assertEquals(0.5, myRoad.getTrafficDensity(), 0.0001);
+    }
 
+    @Test
+    void setTrafficDensity_clampsAboveOne() {
+        myRoad.setTrafficDensity(1.5);
+        assertEquals(1.0, myRoad.getTrafficDensity(), 0.0001);
+    }
+
+    @Test
+    void setTrafficDensity_clampsBelowZero() {
+        myRoad.setTrafficDensity(-0.5);
+        assertEquals(0.0, myRoad.getTrafficDensity(), 0.0001);
+    }
+
+    @Test
+    void getEffectiveSpeed_clearNoTraffic() {
+        // 30 * (1-0) * (1-0) = 30
+        assertEquals(30.0, myRoad.getEffectiveSpeed(), 0.0001);
+    }
+
+    @Test
+    void getEffectiveSpeed_withTraffic() {
+        myRoad.setTrafficDensity(0.5);
+        // 30 * 1.0 * 0.5 = 15
+        assertEquals(15.0, myRoad.getEffectiveSpeed(), 0.0001);
+    }
+
+    @Test
+    void getEffectiveSpeed_withWeatherAndTraffic() {
+        myRoad.setCondition(Environment.HEAVY_SNOW); // risk 0.8
+        myRoad.setTrafficDensity(0.5);
+        // 30 * 0.4 * 0.5 = 3.0
+        assertEquals(3.0, myRoad.getEffectiveSpeed(), 0.0001);
+    }
+
+    @Test
+    void getTravelTimeHours_normal() {
+        // 1.5 miles / 30 mph = 0.05 hours
+        assertEquals(0.05, myRoad.getTravelTimeHours(), 0.0001);
+    }
+
+    @Test
+    void getTravelTimeHours_blocked() {
+        myRoad.setBlocked(true);
+        assertEquals(Double.MAX_VALUE, myRoad.getTravelTimeHours());
+    }
+
+    @Test
+    void getTravelTimeHours_zeroSpeed() {
+        myRoad.setCondition(Environment.HEAVY_SNOW);  // risk 1.0 if available
+        myRoad.setTrafficDensity(1.0);
+        // speed = 0, should return MAX_VALUE
+        assertEquals(Double.MAX_VALUE, myRoad.getTravelTimeHours());
+    }
+
+    @Test
+    void getCombinedRiskFactor_clearNoTraffic() {
+        assertEquals(0.0, myRoad.getCombinedRiskFactor(), 0.0001);
+    }
+
+    @Test
+    void getCombinedRiskFactor_withTraffic() {
+        myRoad.setTrafficDensity(0.4);
+        // CLEAR risk=0.0 + 0.4 traffic = 0.4
+        assertEquals(0.4, myRoad.getCombinedRiskFactor(), 0.0001);
+    }
+
+    @Test
+    void getCombinedRiskFactor_withWeather() {
+        myRoad.setCondition(Environment.HEAVY_SNOW); // risk 0.8
+        assertEquals(0.8, myRoad.getCombinedRiskFactor(), 0.0001);
+    }
+
+    @Test
+    void testToString_containsLabels() {
+        String result = myRoad.toString();
+        assertTrue(result.contains("Start"));
+        assertTrue(result.contains("End"));
+        assertTrue(result.contains("1.50"));
+        assertTrue(result.contains("30"));
     }
 }

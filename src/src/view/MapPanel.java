@@ -16,6 +16,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
+import org.jxmapviewer.input.ZoomMouseWheelListenerCenter;
+
 public class MapPanel extends JPanel {
 
     private JXMapViewer myMapViewer;
@@ -56,6 +58,7 @@ public class MapPanel extends JPanel {
 
         myMapViewer.setAddressLocation(tacoma);
         myMapViewer.setZoom(5);
+        myMapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(myMapViewer));
 
 
         MouseInputListener panListener = new PanMouseInputListener(myMapViewer);

@@ -185,6 +185,7 @@ public class CarPlannerController implements PropertyChangeListener {
                 double midLon = (road.getStart().getY() + road.getEnd().getY()) / 2.0;
                 obstaclePositions.add(new GeoPosition(midLat, midLon));
             }
+            System.out.println("Obstaclr Position: " +  obstaclePositions);
 
             myPlannerDashboard.setObstaclePainter(new ObstaclePainter(obstaclePositions));
 
@@ -283,7 +284,7 @@ public class CarPlannerController implements PropertyChangeListener {
             JOptionPane.showMessageDialog(myPlannerDashboard,
                     "No route could be found between those two points.\n"
                             + "Try clicking locations that are on or near roads.",
-                        "Route Not Found", JOptionPane.WARNING_MESSAGE);
+                    "Route Not Found", JOptionPane.WARNING_MESSAGE);
             myPlannerDashboard.updateSafetyLog("No route found. Try different start/end points.");
             return;
         }

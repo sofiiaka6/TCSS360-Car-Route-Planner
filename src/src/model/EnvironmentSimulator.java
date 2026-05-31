@@ -31,7 +31,7 @@ public class EnvironmentSimulator {
 
         //check for valid input
         if (theDensity <= 0 || theDensity > 1) {
-            System.out.println("Density must be between 0.00 and 1.00.");
+//            System.out.println("Density must be between 0.00 and 1.00.");
         } else {
             theRoad.setTrafficDensity(theDensity);
         }

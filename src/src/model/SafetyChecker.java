@@ -10,9 +10,9 @@ public class SafetyChecker {
     private static final double UNSAFE_RISK_THRESHOLD = 0.6;
 
     // Add these constants at the top with UNSAFE_RISK_THRESHOLD
-    private static final double GENTLE_TURN  = 45.0;
-    private static final double SHARP_TURN   = 100.0;
-    private static final double HAIRPIN_TURN = 150.0;
+    private static final double GENTLE_TURN  = 30.0;
+    private static final double SHARP_TURN   = 135.0;
+    private static final double HAIRPIN_TURN = 170.0;
 
     //    private List<Road> myPlannedRoute;
     private List<Road> myPlannedRoads;
@@ -127,11 +127,44 @@ public class SafetyChecker {
 
         // Temporarily block all high-risk roads
         List<Road> blockedRoads = new ArrayList<>();
+
         for (Road road : myPlannedRoads) {
-            if (road.getCombinedRiskFactor() > UNSAFE_RISK_THRESHOLD) {
+            if (road.getCombinedRiskFactor() > UNSAFE_RISK_THRESHOLD || road.isBlocked()) {
                 road.setBlocked(true);
                 blockedRoads.add(road);
             }
+        }
+
+        // Also block roads involved in sharp/hairpin turns
+        if (myPlannedIntersections.size() >= 3) {
+            for (int i = 0; i < myPlannedIntersections.size() - 2; i++) {
+                Intersection a = myPlannedIntersections.get(i);
+                Intersection b = myPlannedIntersections.get(i + 1);
+                Intersection c = myPlannedIntersections.get(i + 2);
+
+                TurnSharpness turn = classifyTurn(a, b, c);
+                if (turn == TurnSharpness.SHARP || turn == TurnSharpness.HAIRPIN) {
+                    // Block the road going INTO the sharp turn
+                    int roadIndex = i / 2;
+                    if (roadIndex < myPlannedRoads.size()) {
+                        Road sharpRoad = myPlannedRoads.get(roadIndex);
+                        if (!sharpRoad.isBlocked()) {
+                            sharpRoad.setBlocked(true);
+                            blockedRoads.add(sharpRoad);
+                        }
+                    }
+                }
+            }
+        }
+
+        System.out.println("Blocked for alt: risk roads=" +
+                myPlannedRoads.stream().filter(r -> r.getCombinedRiskFactor() > UNSAFE_RISK_THRESHOLD).count() +
+                ", sharp turn roads blocked=" + blockedRoads.size() +
+                ", intersections=" + myPlannedIntersections.size());
+
+        // If nothing was blocked, there's nothing we can do differently
+        if (blockedRoads.isEmpty()) {
+            return Collections.emptyList();
         }
 
         // Find alternative route avoiding those roads
@@ -143,41 +176,6 @@ public class SafetyChecker {
         }
 
         return newPath;
-
-//        double riskFactor = 0.0;
-//        //copy of original to plug back in
-//        ArrayList<Road> originalPlannedRoads = new ArrayList<>(myPlannedRoads);
-//
-//
-//        ArrayList<Road> hazardousRoads = new ArrayList<>();
-//
-//        //list of hazardous roads
-//        for (Road road : myPlannedRoads) {
-//            if (road.getCombinedRiskFactor() > UNSAFE_RISK_THRESHOLD) {
-//                hazardousRoads.add(road);
-//            }
-//        }
-//
-//        //sets all hazardous roads to blocked so the next findRoute will ignore them
-//        for (Road road : hazardousRoads) {
-//            //block hazardous roads and find new path, unblock them after
-//            road.setBlocked(true);
-//        }
-//
-//        //todo might break
-//        List<Road> newPath = myRoutePlanner.findRoute(myPlannedIntersections.get(0),
-//                myPlannedIntersections.get(myPlannedIntersections.size() - 1));
-//        //unblock the roads that were temporarily blocked
-//        for (Road road : hazardousRoads) {
-//            road.setBlocked(false);
-//        }
-//
-//        myPlannedRoads.clear();
-//
-//        //put back in the original map
-//        myPlannedRoads.addAll(originalPlannedRoads);
-//
-//        return newPath;
     }
 
     // Returns true if the route contains any sharp or hairpin turns.
@@ -224,7 +222,7 @@ public class SafetyChecker {
     }
 
     // Classifies the turn at pointB coming from pointA heading to pointC
-    private TurnSharpness classifyTurn(final Intersection thePointA,
+    public TurnSharpness classifyTurn(final Intersection thePointA,
                                        final Intersection thePointB,
                                        final Intersection thePointC) {
         double angleAB = calculateAngle(
