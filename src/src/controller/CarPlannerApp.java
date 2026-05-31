@@ -16,14 +16,13 @@ public class CarPlannerApp {
             try {
                 MapLoader.loadFromFile(graph, "map.osm");
             } catch (Exception e) {
-                System.out.println("Could not load map.osm, using simulated map. " + e.getMessage());
-                // graph.loadSimulatedMap();
+                System.out.println(e.getMessage());
             }
 
             RoutePlanner routePlanner = new RoutePlanner(graph);
             PlannerDashboard myDashboard = new PlannerDashboard();
             SafetyChecker mySafetyChecker = routePlanner.getSafetyChecker();
-            CarPlannerController carPlannerController = new CarPlannerController(myDashboard, routePlanner, graph, mySafetyChecker);
+            new CarPlannerController(myDashboard, routePlanner, graph, mySafetyChecker);
             myDashboard.setVisible(true);
         });
     }

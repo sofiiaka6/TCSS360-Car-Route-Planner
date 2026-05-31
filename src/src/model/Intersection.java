@@ -8,8 +8,8 @@ public class Intersection {
     private String myLabel;
     private boolean myIsBlocked;
 
-    public Intersection(String theId, double theLatitude,
-                        double theLongitude, String theLabel) {
+    public Intersection(final String theId, final double theLatitude,
+                        final double theLongitude, final String theLabel) {
         myId = theId;
         myLatitude = theLatitude;
         myLongitude = theLongitude;
@@ -20,13 +20,15 @@ public class Intersection {
     public double getX() {
         return myLatitude;
     }
+
     public double getY() {
         return myLongitude;
     }
 
-    public String getId()    {
+    public String getId() {
         return myId;
     }
+
     public String getLabel() {
         return myLabel;
     }
@@ -35,12 +37,12 @@ public class Intersection {
         return myIsBlocked;
     }
 
-    public void setBlocked(boolean theBlocked) {
+    public void setBlocked(final boolean theBlocked) {
         myIsBlocked = theBlocked;
     }
 
     public double[] getPosition() {
-        return new double[] {myLatitude, myLongitude};
+        return new double[]{myLatitude, myLongitude};
     }
 
     @Override
@@ -50,7 +52,7 @@ public class Intersection {
 
     // Needed this because MapGraph uses Intersection as a HashMap key
     @Override
-    public boolean equals(Object theOther) {
+    public boolean equals(final Object theOther) {
         if (this == theOther) {
             return true;
         }

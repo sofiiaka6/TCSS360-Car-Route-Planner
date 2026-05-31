@@ -12,8 +12,9 @@ public class RouteRecord {
     private double myDuration;
     private List<String> myHazards;
 
-    public RouteRecord(int theId, String theStartLabel, String theEndLabel, double theDistance, double theDuration,
-                       List<String> theHazards) {
+    public RouteRecord(final int theId, final String theStartLabel, final String theEndLabel, final double theDistance,
+                       final double theDuration, final List<String> theHazards) {
+
         this.myID = theId;
         this.myStartLabel = theStartLabel;
         this.myEndLabel = theEndLabel;

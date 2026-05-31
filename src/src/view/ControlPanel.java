@@ -48,7 +48,7 @@ public class ControlPanel {
         return mySimulateConditionsButton;
     }
 
-    public JButton getGetDirections() {
+    public JButton getDirections() {
         return myGetDirections;
     }
 

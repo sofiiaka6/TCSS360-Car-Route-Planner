@@ -14,27 +14,28 @@ public class Road {
     private double myTrafficDensity;
     private TurnSharpness myTurnSharpness;
 
-    public Road(Intersection theStart, Intersection theEnd,
-                double theDistanceInMiles, int theSpeedLimit) {
+    public Road(final Intersection theStart, final Intersection theEnd,
+                final double theDistanceInMiles, final int theSpeedLimit) {
         myStart = theStart;
         myEnd = theEnd;
         myDistanceInMiles = theDistanceInMiles;
         mySpeedLimit = theSpeedLimit;
         myCondition = Environment.CLEAR; // no/clear weather by default
         myIsBlocked = false;
-        myTrafficDensity  = 0.0;
+        myTrafficDensity = 0.0;
         myTurnSharpness = TurnSharpness.STRAIGHT;
     }
 
     public Intersection getStart() {
         return myStart;
     }
+
     public Intersection getEnd() {
         return myEnd;
     }
 
     //backtracking for A* algorithm
-    public Intersection getOtherEnd(Intersection thePrevIntersection) {
+    public Intersection getOtherEnd(final Intersection thePrevIntersection) {
         if (thePrevIntersection.equals(myStart)) {
             return myEnd;
         } else if (thePrevIntersection.equals(myEnd)) {
@@ -46,6 +47,7 @@ public class Road {
     public double getDistanceInMiles() {
         return myDistanceInMiles;
     }
+
     public int getSpeedLimit() {
         return mySpeedLimit;
     }
@@ -55,7 +57,7 @@ public class Road {
     }
 
     // Should be called EnvironmentSimulator to apply weather
-    public void setCondition(Environment theCondition) {
+    public void setCondition(final Environment theCondition) {
         myCondition = theCondition;
     }
 
@@ -64,7 +66,7 @@ public class Road {
     }
 
     // Called by EnvironmentSimulator when user blocks a road
-    public void setBlocked(boolean theBlocked) {
+    public void setBlocked(final boolean theBlocked) {
         myIsBlocked = theBlocked;
     }
 
@@ -74,26 +76,26 @@ public class Road {
 
     // EnvironmentSimulator should call it when user applies traffic
     // density is 0.0 (no traffic) to 1.0 (huge traffic)
-    public void setTrafficDensity(double theDensity) {
+    public void setTrafficDensity(final double theDensity) {
         myTrafficDensity = Math.max(0.0, Math.min(1.0, theDensity));
     }
 
     /**
      * Calculates how fast you can actually travel on this road right now,
      * accounting for weather conditions and traffic density.
-     *
+     * <p>
      * weatherReduction: 1.0 means no weather impact, 0.0 means road is undriveable
      * trafficReduction: 1.0 means no traffic, 0.0 means gridlock
-     *
+     * <p>
      * Example — HEAVY_SNOW (risk 0.6) + heavy traffic (density 0.7) on 35mph road:
-     *   effectiveSpeed = 35 * (1 - 0.6) * (1 - 0.7)
-     *                  = 35 * 0.4 * 0.3
-     *                  = 4.2 mph
-     *
+     * effectiveSpeed = 35 * (1 - 0.6) * (1 - 0.7)
+     * = 35 * 0.4 * 0.3
+     * = 4.2 mph
+     * <p>
      * Example — CLEAR (risk 0.0) + no traffic (density 0.0) on 35mph road:
-     *   effectiveSpeed = 35 * (1 - 0.0) * (1 - 0.0)
-     *                  = 35 * 1.0 * 1.0
-     *                  = 35 mph  (full speed, no reduction)
+     * effectiveSpeed = 35 * (1 - 0.0) * (1 - 0.0)
+     * = 35 * 1.0 * 1.0
+     * = 35 mph  (full speed, no reduction)
      */
     public double getEffectiveSpeed() {
         double weatherReduction = 1.0 - myCondition.getRiskFactor();
@@ -117,17 +119,13 @@ public class Road {
             return Double.MAX_VALUE;
         }
         double effectiveSpeed = getEffectiveSpeed();
-        if (effectiveSpeed <= 0){
+        if (effectiveSpeed <= 0) {
             return Double.MAX_VALUE;
         }
         return myDistanceInMiles / effectiveSpeed;
     }
 
-    public TurnSharpness getTurnSharpness() {
-        return myTurnSharpness;
-    }
-
-    public void setTurnSharpness(TurnSharpness theTurnSharpness) {
+    public void setTurnSharpness(final TurnSharpness theTurnSharpness) {
         myTurnSharpness = theTurnSharpness;
     }
 

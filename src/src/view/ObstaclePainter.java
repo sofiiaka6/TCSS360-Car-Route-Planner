@@ -78,7 +78,6 @@ public class ObstaclePainter implements Painter<JXMapViewer> {
                 g.drawLine(x + 8, y - 8, x - 8, y + 8);
             }
         }
-
         g.dispose();
     }
 }

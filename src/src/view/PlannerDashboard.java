@@ -13,10 +13,10 @@ public class PlannerDashboard extends JFrame {
 
     private final Dimension myScreenSize = Toolkit.getDefaultToolkit().getScreenSize();
 
-    private final MapPanel        myMapPanel;
-    private final MenuBar         myMenuBar;
-    private final ControlPanel    myControlPanel;
-    private final SafetyPanel     mySafetyPanel;
+    private final MapPanel myMapPanel;
+    private final MenuBar myMenuBar;
+    private final ControlPanel myControlPanel;
+    private final SafetyPanel mySafetyPanel;
     private final SimulationPanel mySimulationPanel;
 
     public PlannerDashboard() {
@@ -26,35 +26,34 @@ public class PlannerDashboard extends JFrame {
         final int width = (int) (myScreenSize.width * 0.70);
         final int height = (int) (myScreenSize.height * 0.80);
 
-        myControlPanel    = new ControlPanel();
+        myControlPanel = new ControlPanel();
 
         styleButtons(myControlPanel.getSimulateConditions());
-        styleButtons(myControlPanel.getGetDirections());
+        styleButtons(myControlPanel.getDirections());
         styleButtons(myControlPanel.getClear());
 
-        myMenuBar         = new MenuBar();
+        myMenuBar = new MenuBar();
         setJMenuBar(myMenuBar);
 
         // Left sidebar — control buttons stacked vertically
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.X_AXIS));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         sidebar.add(myControlPanel.getSimulateConditions());
         sidebar.add(Box.createHorizontalStrut(20));
-        sidebar.add(myControlPanel.getGetDirections());   // renamed getter
+        sidebar.add(myControlPanel.getDirections());   // renamed getter
         sidebar.add(Box.createHorizontalStrut(20));
         sidebar.add(myControlPanel.getClear());
 
-        myMapPanel        = new MapPanel();
-
-        mySafetyPanel     = new SafetyPanel();
+        myMapPanel = new MapPanel();
+        mySafetyPanel = new SafetyPanel();
         mySimulationPanel = new SimulationPanel(this);
 
         setLayout(new BorderLayout());
-        add(sidebar,        BorderLayout.NORTH);
-        add(myMapPanel,     BorderLayout.CENTER);
-        add(mySafetyPanel,  BorderLayout.SOUTH);
+        add(sidebar, BorderLayout.NORTH);
+        add(myMapPanel, BorderLayout.CENTER);
+        add(mySafetyPanel, BorderLayout.SOUTH);
 
         setSize(width, height);
         setLocationRelativeTo(null);
@@ -64,10 +63,6 @@ public class PlannerDashboard extends JFrame {
 
     public void setObstaclePainter(final ObstaclePainter thePainter) {
         myMapPanel.setObstaclePainter(thePainter);
-    }
-
-    public MapPanel getMapPanel() {
-        return myMapPanel;
     }
 
     public void setMapClickedListener(final Consumer<GeoPosition> theListener) {
@@ -88,11 +83,9 @@ public class PlannerDashboard extends JFrame {
         myMapPanel.setRoutePainter(theRoutePainter);
     }
 
-
     public void updateSafetyLog(final String theMessage) {
         mySafetyPanel.updateLog(theMessage);
     }
-
 
     public void updateRouteInfo(final double theDistanceMiles,
                                 final double theTravelTimeHours,
@@ -102,12 +95,10 @@ public class PlannerDashboard extends JFrame {
                 theDistanceMiles, theTravelTimeHours, theAvgRisk);
     }
 
-
     public void updateConditions(final Environment theWeather,
                                  final int theTrafficPercent) {
         mySafetyPanel.updateConditions(theWeather, theTrafficPercent);
     }
-
 
     public void updateSafetyReport(final List<String> theHazards) {
         mySafetyPanel.updateSafetyReport(theHazards);
@@ -117,12 +108,9 @@ public class PlannerDashboard extends JFrame {
         mySafetyPanel.resetConditions();
     }
 
-
     public void enabledGetDirections(final boolean theEnabled) {
-        myControlPanel.getGetDirections().setEnabled(theEnabled);
+        myControlPanel.getDirections().setEnabled(theEnabled);
     }
-
-
 
     public SimulationPanel getSimulationPanel() {
         return mySimulationPanel;
@@ -144,6 +132,10 @@ public class PlannerDashboard extends JFrame {
         theButton.setHorizontalTextPosition(SwingConstants.RIGHT);
         theButton.setIconTextGap(6);
 
+    }
+
+    public void setRouteInfoPainter(final RouteInfoPainter thePainter) {
+        myMapPanel.setRouteInfoPainter(thePainter);
     }
 
 
@@ -169,7 +161,7 @@ public class PlannerDashboard extends JFrame {
 
 
     public void addPlanRouteListener(final ActionListener theListener) {
-        myControlPanel.getGetDirections().addActionListener(theListener);
+        myControlPanel.getDirections().addActionListener(theListener);
     }
 
     public void addSimulateConditionsListener(final ActionListener theListener) {

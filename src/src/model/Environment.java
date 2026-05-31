@@ -13,8 +13,8 @@ public enum Environment {
 
     private final double myRiskFactor;
 
-    Environment(double myRiskFactor) {
-        this.myRiskFactor = myRiskFactor;
+    Environment(final double theRiskFactor) {
+        this.myRiskFactor = theRiskFactor;
     }
 
     public double getRiskFactor() {

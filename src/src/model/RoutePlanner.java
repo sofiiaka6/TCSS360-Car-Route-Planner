@@ -17,13 +17,14 @@ import java.beans.PropertyChangeSupport;
 // CONNECT TO ROUTEPAINTER
 //USES ALGORITHM
 public class RoutePlanner extends AbstractModel {
+
     private GeoPosition myStartPoint;
     private GeoPosition myEndPoint;
     private MapGraph myMapGraph;
     private SafetyChecker mySafetyChecker;
     private List<GeoPosition> myCalculatedRoute = new ArrayList<>();
 
-    public RoutePlanner(model.MapGraph theGraph) {
+    public RoutePlanner(final model.MapGraph theGraph) {
         myMapGraph = theGraph;
         mySafetyChecker = new SafetyChecker(theGraph);
         mySafetyChecker.setRoutePlanner(this);
@@ -31,8 +32,6 @@ public class RoutePlanner extends AbstractModel {
 
 
     public void addPoint(final GeoPosition thePoint) {
-        GeoPosition oldStartPoint = myStartPoint;
-        GeoPosition oldEndPoint = myEndPoint;
 
         if (myStartPoint == null) {
             myStartPoint = thePoint;
@@ -126,8 +125,6 @@ public class RoutePlanner extends AbstractModel {
     //f = g + h
     //g = travel time from start
     //h = estimated time to end (straight line estimation)
-
-
     public List<Road> findRoute(final Intersection theStart, final Intersection theEnd) {
 
         /* setup */
@@ -222,38 +219,6 @@ public class RoutePlanner extends AbstractModel {
         return miles / 60.0;
     }
 
-    //method for walking back and making the path
-//    private List<Road> walkBack(final HashMap<Intersection, Intersection> cameFrom,
-//                                final HashMap<Intersection, Road> roadTaken, final Intersection theEnd) {
-//
-//        //pointer
-//        Intersection current = theEnd;
-//        //stores the path
-//        LinkedList<Road> path = new LinkedList<>();
-//
-//        //while roadTaken has the current Intersection in it
-//        while (roadTaken.containsKey(current)) {
-//            //add intersection to front of list
-//            path.addFirst(roadTaken.get(current));
-//            //walk backwards to next intersection
-//            current = cameFrom.get(current);
-//        }
-//
-//        // DEBUG CHECK
-//        for (int i = 0; i < path.size() - 1; i++) {
-//
-//            Road r1 = path.get(i);
-//            Road r2 = path.get(i + 1);
-//
-//            if (!r1.getEnd().equals(r2.getStart())) {
-//
-//                System.out.println("BROKEN PATH!");
-//                System.out.println(r1);
-//                System.out.println(r2);
-//            }
-//        }
-//        return path;
-//    }
     private List<Road> walkBack(
             final HashMap<Intersection, Intersection> cameFrom,
             final HashMap<Intersection, Road> roadTaken,
@@ -302,8 +267,6 @@ public class RoutePlanner extends AbstractModel {
     private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
         List<GeoPosition> positions = new ArrayList<>();
 
-//        positions.add(myStartPoint);
-
         if (thePath.isEmpty()) {
             return positions;
         }
@@ -319,15 +282,6 @@ public class RoutePlanner extends AbstractModel {
             ));
             current = next;
         }
-
-//        // Add the final endpoint
-//        if (!thePath.isEmpty()) {
-//            Road last = thePath.get(thePath.size() - 1);
-//            positions.add(new GeoPosition(
-//                    last.getEnd().getX(),
-//                    last.getEnd().getY()
-//            ));
-//        }
 
         positions.add(myEndPoint);
 

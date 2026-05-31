@@ -7,7 +7,7 @@ import org.jxmapviewer.viewer.GeoPosition;
 import java.awt.*;
 import java.awt.geom.Point2D;
 
-public class RouteInfoPainter implements Painter<JXMapViewer>{
+public class RouteInfoPainter implements Painter<JXMapViewer> {
 
     private final GeoPosition myPosition;
     private final String myTimeText;
@@ -22,7 +22,7 @@ public class RouteInfoPainter implements Painter<JXMapViewer>{
     }
 
     @Override
-    public void paint(Graphics2D theG, JXMapViewer theMap, int theWidth, int theHeight) {
+    public void paint(final Graphics2D theG, final JXMapViewer theMap, final int theWidth, final int theHeight) {
         Graphics2D g2 = (Graphics2D) theG.create();
 
         Rectangle viewport = theMap.getViewportBounds();

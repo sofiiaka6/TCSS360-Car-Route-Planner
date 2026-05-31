@@ -10,8 +10,8 @@ public class SafetyChecker {
     private static final double UNSAFE_RISK_THRESHOLD = 0.6;
 
     // Add these constants at the top with UNSAFE_RISK_THRESHOLD
-    private static final double GENTLE_TURN  = 30.0;
-    private static final double SHARP_TURN   = 135.0;
+    private static final double GENTLE_TURN = 30.0;
+    private static final double SHARP_TURN = 135.0;
     private static final double HAIRPIN_TURN = 170.0;
 
     //    private List<Road> myPlannedRoute;
@@ -21,7 +21,7 @@ public class SafetyChecker {
     private List<String> myHazards;
     private RoutePlanner myRoutePlanner;
 
-    public SafetyChecker(MapGraph theGraph) {
+    public SafetyChecker(final MapGraph theGraph) {
         myGraph = theGraph;
         myPlannedRoads = new ArrayList<>();
         myPlannedIntersections = new ArrayList<>();
@@ -110,7 +110,7 @@ public class SafetyChecker {
         return Collections.unmodifiableList(myPlannedRoads);
     }
 
-    public void setRoutePlanner(RoutePlanner theRoutePlanner) {
+    public void setRoutePlanner(final RoutePlanner theRoutePlanner) {
         myRoutePlanner = theRoutePlanner;
     }
 
@@ -123,7 +123,7 @@ public class SafetyChecker {
 
         // Get true start and end from the road list directly
         Intersection routeStart = myPlannedRoads.get(0).getStart();
-        Intersection routeEnd   = myPlannedRoads.get(myPlannedRoads.size() - 1).getEnd();
+        Intersection routeEnd = myPlannedRoads.get(myPlannedRoads.size() - 1).getEnd();
 
         // Temporarily block all high-risk roads
         List<Road> blockedRoads = new ArrayList<>();
@@ -205,26 +205,10 @@ public class SafetyChecker {
         return foundSharp;
     }
 
-    // Returns a list of all turns classified — useful for the GUI
-    // to highlight specific dangerous intersections
-    public List<TurnSharpness> getAllTurns() {
-        List<TurnSharpness> turns = new ArrayList<>();
-        if (myPlannedIntersections.size() < 3) return turns;
-
-        for (int i = 0; i < myPlannedIntersections.size() - 2; i++) {
-            turns.add(classifyTurn(
-                    myPlannedIntersections.get(i),
-                    myPlannedIntersections.get(i + 1),
-                    myPlannedIntersections.get(i + 2)
-            ));
-        }
-        return turns;
-    }
-
     // Classifies the turn at pointB coming from pointA heading to pointC
     public TurnSharpness classifyTurn(final Intersection thePointA,
-                                       final Intersection thePointB,
-                                       final Intersection thePointC) {
+                                      final Intersection thePointB,
+                                      final Intersection thePointC) {
         double angleAB = calculateAngle(
                 thePointA.getX(), thePointA.getY(),
                 thePointB.getX(), thePointB.getY()
@@ -242,8 +226,8 @@ public class SafetyChecker {
             change = 360 - change;
         }
 
-        if (change < GENTLE_TURN)  return TurnSharpness.STRAIGHT;
-        if (change < SHARP_TURN)   return TurnSharpness.GENTLE;
+        if (change < GENTLE_TURN) return TurnSharpness.STRAIGHT;
+        if (change < SHARP_TURN) return TurnSharpness.GENTLE;
         if (change < HAIRPIN_TURN) return TurnSharpness.SHARP;
         return TurnSharpness.HAIRPIN;
     }
@@ -255,15 +239,15 @@ public class SafetyChecker {
      *
      * @param theStartLat - Start Y point
      * @param theStartLon - Start X point
-     * @param theEndLat - End Y point
-     * @param theEndLon - End X point
+     * @param theEndLat   - End Y point
+     * @param theEndLon   - End X point
      * @return angle in degrees, adjusted to stay within 0-360
      */
     private double calculateAngle(final double theStartLat, final double theStartLon,
-                                  final double theEndLat,   final double theEndLon) {
+                                  final double theEndLat, final double theEndLon) {
         double startLatRad = Math.toRadians(theStartLat);
-        double endLatRad   = Math.toRadians(theEndLat);
-        double lonDiffRad  = Math.toRadians(theEndLon - theStartLon);
+        double endLatRad = Math.toRadians(theEndLat);
+        double lonDiffRad = Math.toRadians(theEndLon - theStartLon);
 
         double x = Math.sin(lonDiffRad) * Math.cos(endLatRad);
         double y = Math.cos(startLatRad) * Math.sin(endLatRad)

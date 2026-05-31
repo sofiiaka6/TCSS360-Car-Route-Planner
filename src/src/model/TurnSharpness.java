@@ -9,7 +9,7 @@ public enum TurnSharpness {
 
     private final double myRiskFactor;
 
-    TurnSharpness(double myRiskFactor) {
+    TurnSharpness(final double myRiskFactor) {
         this.myRiskFactor = myRiskFactor;
     }
 

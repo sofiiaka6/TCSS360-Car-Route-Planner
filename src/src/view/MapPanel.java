@@ -1,6 +1,7 @@
 package view;
 
 import javax.swing.SwingUtilities;
+
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.*;
@@ -91,7 +92,7 @@ public class MapPanel extends JPanel {
         });
     }
 
-    public void setWaypoints(final GeoPosition theStart, final  GeoPosition theEnd) {
+    public void setWaypoints(final GeoPosition theStart, final GeoPosition theEnd) {
         myStartPoint = theStart;
         myEndPoint = theEnd;
 
@@ -152,11 +153,7 @@ public class MapPanel extends JPanel {
         updatePainters();
     }
 
-    public JXMapViewer getMapViewer() {
-        return myMapViewer;
-    }
-
-    public void setMyMapClickListener ( final Consumer<GeoPosition> theListener){
+    public void setMyMapClickListener(final Consumer<GeoPosition> theListener) {
         myMapClickListener = theListener;
     }
 
@@ -164,51 +161,4 @@ public class MapPanel extends JPanel {
         myRouteInfoPainter = thePainter;
         updatePainters();
     }
-
-
-
-//        private GeoPosition viewportPixelToGeo(final Point thePoint) {
-//
-//        Rectangle viewport = new Rectangle(thePoint);
-//
-//        if (viewport == null) {
-//            return null;
-//        }
-//
-//            // Absolute pixel position in the full tile map
-//            int absX = viewport.x + thePoint.x;
-//            int absY = viewport.y + thePoint.y;
-//
-//            TileFactory tf = myMapViewer.getTileFactory();
-//            TileFactoryInfo tfi = tf.getInfo();
-//            int zoom = myMapViewer.getZoom();
-//            int zoomLevel = tfi.getMaximumZoomLevel() - zoom;
-//
-//            // Total map size in pixels at this zoom level
-//            int mapSize = tfi.getMapWidthInTilesAtZoom(zoomLevel) * tfi.getTileSize(zoomLevel);
-//
-//            // Web Mercator projection: pixel -> longitude
-//            double lon = (absX / (double) mapSize) * 360.0 - 180.0;
-//
-//            // Web Mercator projection: pixel -> latitude
-//            double n = Math.PI - (2.0 * Math.PI * absY) / mapSize;
-//            double lat = Math.toDegrees(Math.atan(Math.sinh(n)));
-//
-//            return new GeoPosition(lat, lon);
-//        }
-
-//    }
-
-
 }
-
-
-
-
-//removed dragging the mouse and moving to a different part of the map for simplicity
-//        MouseInputListener mouse =  new PanMouseInputListener(myMapViewer);
-//        myMapViewer.addMouseListener(mouse);
-//        //drag the mouse so we move around the map
-//        myMapViewer.addMouseMotionListener(mouse);
-//removes zooming in on the map
-//       myMapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(myMapViewer));

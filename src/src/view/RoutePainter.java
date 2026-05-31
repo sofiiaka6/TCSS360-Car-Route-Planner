@@ -23,7 +23,7 @@ public class RoutePainter implements Painter<JXMapViewer> {
     }
 
     @Override
-    public void paint(Graphics2D theGraphics, JXMapViewer theMap, int theWidth, int theHeight) {
+    public void paint(Graphics2D theGraphics, final JXMapViewer theMap, final int theWidth, final int theHeight) {
         if (myTrack == null || myTrack.size() < 2) {
             return;
         }
@@ -50,7 +50,7 @@ public class RoutePainter implements Painter<JXMapViewer> {
         theGraphics.dispose();
     }
 
-    private void drawRoute(Graphics2D theG, JXMapViewer theMap) {
+    private void drawRoute(final Graphics2D theG, final JXMapViewer theMap) {
 
         int lastX = 0;
         int lastY = 0;
@@ -64,8 +64,7 @@ public class RoutePainter implements Painter<JXMapViewer> {
 
             if (first) {
                 first = false;
-            }
-            else {
+            } else {
                 theG.drawLine(lastX, lastY, (int) point.getX(), (int) point.getY());
             }
 
@@ -74,5 +73,4 @@ public class RoutePainter implements Painter<JXMapViewer> {
 
         }
     }
-
 }

@@ -45,7 +45,6 @@ public class SafetyPanel extends JPanel {
         resetHazards();
     }
 
-
     private JPanel buildRouteInfoSection() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -111,7 +110,6 @@ public class SafetyPanel extends JPanel {
         myHazardLog.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
         myHazardLog.setBackground(new Color(245, 245, 245));
 
-
         JScrollPane scroll = new JScrollPane(myHazardLog);
         scroll.setBorder(null);
 
@@ -141,7 +139,6 @@ public class SafetyPanel extends JPanel {
         myAvgRiskLabel.setForeground(riskColor(theAvgRisk));
     }
 
-
     public void updateConditions(final Environment theWeather, final int theTrafficPercent) {
         double weatherRisk = theWeather.getRiskFactor();
         double trafficRisk = theTrafficPercent / 100.0;
@@ -155,7 +152,6 @@ public class SafetyPanel extends JPanel {
         myCombinedRiskLabel.setText(String.format("Combined risk: %.2f", combined));
         myCombinedRiskLabel.setForeground(riskColor(combined));
     }
-
 
     public void updateSafetyReport(final List<String> theHazards) {
         if (theHazards == null || theHazards.isEmpty()) {
@@ -174,7 +170,6 @@ public class SafetyPanel extends JPanel {
         }
         myHazardLog.setCaretPosition(0);
     }
-
 
     public void updateLog(final String theMessage) {
         mySafetyStatusLabel.setForeground(UIManager.getColor("Label.foreground"));
@@ -205,14 +200,12 @@ public class SafetyPanel extends JPanel {
         myHazardLog.setText("");
     }
 
-
     private static JLabel makeInfoLabel(final String theText) {
         JLabel label = new JLabel(theText);
         label.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         label.setAlignmentX(LEFT_ALIGNMENT);
         return label;
     }
-
 
     private static Color riskColor(final double theRisk) {
         if (theRisk < 0.3) {

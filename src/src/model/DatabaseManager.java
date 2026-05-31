@@ -1,7 +1,5 @@
 package model;
 
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -35,7 +33,7 @@ public class DatabaseManager extends AbstractModel {
     }
 
     //for testing, can't add records to app database
-    public DatabaseManager(String theURL) throws SQLException {
+    public DatabaseManager(final String theURL) throws SQLException {
         try {
             Class.forName("org.sqlite.JDBC");
         } catch (ClassNotFoundException e) {
@@ -75,7 +73,7 @@ public class DatabaseManager extends AbstractModel {
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
         //sends statement to database
-        try (var statement = myConnection.prepareStatement(sql);){
+        try (var statement = myConnection.prepareStatement(sql);) {
 
             //fills in the placeholders
             statement.setInt(1, theRoute.getMyID());
@@ -133,7 +131,6 @@ public class DatabaseManager extends AbstractModel {
             System.out.println(e.getMessage());
         }
         return routes;
-        //myChanges.firePropertyChange("loadRoute", , );
     }
 
     //sets correct ID to route
@@ -156,12 +153,5 @@ public class DatabaseManager extends AbstractModel {
             System.out.println(e.getMessage());
         }
         return 1;
-    }
-
-    public static interface PropertyChangeEnabled {
-
-    void addPropertyChangeListener(PropertyChangeListener listener);
-
-    void removePropertyChangeListener(PropertyChangeListener listener);
     }
 }

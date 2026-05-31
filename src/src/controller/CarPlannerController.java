@@ -16,11 +16,11 @@ import java.util.Random;
 
 public class CarPlannerController implements PropertyChangeListener {
 
-    private final PlannerDashboard    myPlannerDashboard;
-    private final RoutePlanner        myRoutePlanner;
-    private final MapGraph            myGraph;
+    private final PlannerDashboard myPlannerDashboard;
+    private final RoutePlanner myRoutePlanner;
+    private final MapGraph myGraph;
     private final EnvironmentSimulator myEnvironmentSimulator;
-    private final SafetyChecker       mySafetyChecker;
+    private final SafetyChecker mySafetyChecker;
     private final DatabaseManager myDatabaseManager;
 
     public CarPlannerController(final PlannerDashboard thePlannerDashboard,
@@ -28,11 +28,11 @@ public class CarPlannerController implements PropertyChangeListener {
                                 final MapGraph theGraph,
                                 final SafetyChecker theSafetyChecker) {
 
-        myPlannerDashboard    = thePlannerDashboard;
-        myRoutePlanner        = theRoutePlanner;
-        myGraph               = theGraph;
+        myPlannerDashboard = thePlannerDashboard;
+        myRoutePlanner = theRoutePlanner;
+        myGraph = theGraph;
         myEnvironmentSimulator = new EnvironmentSimulator(theGraph);
-        mySafetyChecker       = theSafetyChecker;
+        mySafetyChecker = theSafetyChecker;
 
         DatabaseManager tempDB = null;
         try {
@@ -146,6 +146,15 @@ public class CarPlannerController implements PropertyChangeListener {
         SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
         Environment selectedWeather = simPanel.getSelectedWeather();
         double trafficDensity = simPanel.getTrafficDensity();
+
+        if (trafficDensity <= 0 || trafficDensity > 1) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "Density must be between 0.00 and 1.00.",
+                    "Invalid Traffic Density",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         int trafficPercent = (int) Math.round(trafficDensity * 100);
         double obstacleDensity = simPanel.getObstacleDensity();
 
@@ -185,7 +194,7 @@ public class CarPlannerController implements PropertyChangeListener {
                 double midLon = (road.getStart().getY() + road.getEnd().getY()) / 2.0;
                 obstaclePositions.add(new GeoPosition(midLat, midLon));
             }
-            System.out.println("Obstaclr Position: " +  obstaclePositions);
+            System.out.println("Obstaclr Position: " + obstaclePositions);
 
             myPlannerDashboard.setObstaclePainter(new ObstaclePainter(obstaclePositions));
 
@@ -217,9 +226,9 @@ public class CarPlannerController implements PropertyChangeListener {
     }
 
     private Color getRouteColor(final double theRisk) {
-        if(theRisk < 0.3) {
+        if (theRisk < 0.3) {
             return new Color(0, 160, 0); // safe = green
-        }  else if(theRisk < 0.6) {
+        } else if (theRisk < 0.6) {
             return new Color(230, 150, 0); // moderate = orange
         } else {
             return Color.RED; // high = red
@@ -341,10 +350,10 @@ public class CarPlannerController implements PropertyChangeListener {
 
         // Normal case — calculate distance and time
         double totalDistanceMiles = 0;
-        double totalTimeHours     = 0;
+        double totalTimeHours = 0;
         for (Road road : roads) {
             totalDistanceMiles += road.getDistanceInMiles();
-            totalTimeHours     += road.getTravelTimeHours();
+            totalTimeHours += road.getTravelTimeHours();
         }
 
         int totalMin = (int) Math.round(totalTimeHours * 60);
@@ -368,8 +377,8 @@ public class CarPlannerController implements PropertyChangeListener {
 
     public void updateStatusLog() {
         final GeoPosition start = myRoutePlanner.getMyStartPoint();
-        final GeoPosition end   = myRoutePlanner.getMyEndPoint();
-        final StringBuilder sb  = new StringBuilder();
+        final GeoPosition end = myRoutePlanner.getMyEndPoint();
+        final StringBuilder sb = new StringBuilder();
 
         if (start == null) {
             sb.append("Click a point on the map to set the start.");
