@@ -196,16 +196,16 @@ public class MapLoader {
         }
     }
 
-    private static double calculateDistanceMiles(final double lat1, final double lon1,
-                                                 final double lat2, final double lon2) {
+    private static double calculateDistanceMiles(final double theLat1, final double theLon1,
+                                                 final double theLat2, final double theLon2) {
         final int EARTH_RADIUS_KM = 6371;
         final double KM_TO_MILES = 0.621371;
 
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
+        double dLat = Math.toRadians(theLat2 - theLat1);
+        double dLon = Math.toRadians(theLon2 - theLon1);
 
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                + Math.cos(Math.toRadians(theLat1)) * Math.cos(Math.toRadians(theLat2))
                 * Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
         double distKm = EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
