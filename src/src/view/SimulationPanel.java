@@ -202,7 +202,7 @@ public class SimulationPanel extends JDialog {
 
     // Returns what percentage of roads should be randomly blocked (0.0 to 1.0)
     public double getObstacleDensity() {
-        return myObstacleSlider.getValue() / 30.0;
+        return myObstacleSlider.getValue() / 10000.0;
     }
 
     // Returns whichever weather condition is currently selected

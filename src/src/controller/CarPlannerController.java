@@ -88,21 +88,31 @@ public class CarPlannerController implements PropertyChangeListener {
         // If both points are already set, clicking starts a fresh route
         if (myRoutePlanner.getMyStartPoint() != null
                 && myRoutePlanner.getMyEndPoint() != null) {
+            myRoutePlanner.clearPoints();
             myPlannerDashboard.clearMap();
         }
 
         Intersection nearest = myGraph.getNearestIntersection(
-                thePosition.getLatitude(), thePosition.getLongitude());
+                thePosition.getLatitude(),
+                thePosition.getLongitude()
+        );
 
         if (nearest == null) {
+            myPlannerDashboard.updateSafetyLog(
+                    "No nearby road/intersection found. Try clicking closer to a road."
+            );
             return;
         }
 
+        // IMPORTANT:
+        // Keep the visible pin exactly where the user clicked.
+        // Do NOT snap the pin here.
         myRoutePlanner.addPoint(thePosition);
 
         myPlannerDashboard.setWaypoints(
                 myRoutePlanner.getMyStartPoint(),
-                myRoutePlanner.getMyEndPoint());
+                myRoutePlanner.getMyEndPoint()
+        );
 
         updateStatusLog();
     }
@@ -180,9 +190,9 @@ public class CarPlannerController implements PropertyChangeListener {
 
         }
 
-
         // Update the Conditions section in the safety panel
         myPlannerDashboard.updateConditions(selectedWeather, trafficPercent);
+        myPlannerDashboard.getSimulationPanel().setVisible(false);
         // Recalculate route automatically so stats update immediately
         if (myRoutePlanner.routeSelected()) {
             myRoutePlanner.calculateRoute();
@@ -198,11 +208,22 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.resetConditionsDisplay();
         myPlannerDashboard.updateSafetyLog("Conditions reset — roads are clear with no traffic.");
         myPlannerDashboard.setObstaclePainter(new ObstaclePainter(new ArrayList<>()));
-
+        myPlannerDashboard.getSimulationPanel().setVisible(false);
         // Recalculate if a route is active so stats refresh
         if (myRoutePlanner.routeSelected()) {
             myRoutePlanner.calculateRoute();
         }
+    }
+
+    private Color getRouteColor(final double theRisk) {
+        if(theRisk < 0.3) {
+            return new Color(0, 160, 0); // safe = green
+        }  else if(theRisk < 0.6) {
+            return new Color(230, 150, 0); // moderate = orange
+        } else {
+            return Color.RED; // high = red
+        }
+
     }
 
     // ── Property change handler ───────────────────────────────────────────────
@@ -215,7 +236,27 @@ public class CarPlannerController implements PropertyChangeListener {
                 myPlannerDashboard.enabledGetDirections(
                         (Boolean) theEvent.getNewValue());
                 break;
-
+            case "alternativeFound":
+                // Show popup before routeCalculated fires and draws the route
+                boolean found = (Boolean) theEvent.getNewValue();
+                if (found) {
+                    JOptionPane.showMessageDialog(
+                            myPlannerDashboard,
+                            "The original route was unsafe.\n"
+                                    + "An alternative safer route has been found and will be displayed.",
+                            "Alternative Route Found",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                } else {
+                    JOptionPane.showMessageDialog(
+                            myPlannerDashboard,
+                            "The original route was unsafe, but no safer alternative could be found.\n"
+                                    + "The original route will be displayed — proceed with caution.",
+                            "No Safe Alternative",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
+                break;
             case "routeCalculated":
                 onRouteCalculated(theEvent);
                 break;
@@ -247,9 +288,10 @@ public class CarPlannerController implements PropertyChangeListener {
             return;
         }
 
-        // Draw the route
+        Color routeColor = getRouteColor(mySafetyChecker.getAverageRiskFactor());
         myPlannerDashboard.setRoutePainter(
-                new RoutePainter(route, new Color(37, 99, 235)));
+                new RoutePainter(route, routeColor));
+
         myPlannerDashboard.setWaypoints(
                 myRoutePlanner.getMyStartPoint(),
                 myRoutePlanner.getMyEndPoint());
@@ -304,14 +346,23 @@ public class CarPlannerController implements PropertyChangeListener {
             totalTimeHours     += road.getTravelTimeHours();
         }
 
+        int totalMin = (int) Math.round(totalTimeHours * 60);
+
+        String timeText = totalMin + " min";
+        String distanceText = String.format("%.2f mi", totalDistanceMiles);
+
+        GeoPosition popupPosition = route.get(route.size() / 2);
+
+        myPlannerDashboard.setRouteInfoPainter(new RouteInfoPainter(popupPosition, timeText, distanceText));
+
         myPlannerDashboard.updateRouteInfo(
                 totalDistanceMiles,
                 totalTimeHours,
                 roads.size(),
-                mySafetyChecker.getAverageRiskFactor());
+                safetyChecker.getAverageRiskFactor());
 
         // Update safety report
-        myPlannerDashboard.updateSafetyReport(mySafetyChecker.getHazards());
+        myPlannerDashboard.updateSafetyReport(safetyChecker.getHazards());
     }
 
     public void updateStatusLog() {

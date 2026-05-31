@@ -21,6 +21,7 @@ public class MapPanel extends JPanel {
     private JXMapViewer myMapViewer;
     private RoutePainter myRoutePainter;
     private ObstaclePainter myObstaclePainter;
+    private RouteInfoPainter myRouteInfoPainter;
 
     //takes an input and does something but returns nothing
     private Consumer<GeoPosition> myMapClickListener;
@@ -44,7 +45,7 @@ public class MapPanel extends JPanel {
         DefaultTileFactory tileFactory = new DefaultTileFactory(info);
         myMapViewer.setTileFactory(tileFactory);
         //copy coordinates from openstreetmap City:Tacoma
-        // need to change it so that we can load from a database instead
+
         GeoPosition tacoma = new GeoPosition(47.24947, -122.45750);
 
 
@@ -108,7 +109,7 @@ public class MapPanel extends JPanel {
 
     public void clearAll() {
         myRoutePainter = null;
-        myObstaclePainter = null;
+        myRouteInfoPainter = null;
         myStartPoint = null;
         myEndPoint = null;
 
@@ -135,6 +136,10 @@ public class MapPanel extends JPanel {
         if (myObstaclePainter != null) {
             compound.addPainter(myObstaclePainter);
         }
+        if (myRouteInfoPainter != null) {
+            compound.addPainter(myRouteInfoPainter);
+        }
+
         myMapViewer.setOverlayPainter(compound);
         myMapViewer.repaint();
     }
@@ -152,7 +157,10 @@ public class MapPanel extends JPanel {
         myMapClickListener = theListener;
     }
 
-
+    public void setRouteInfoPainter(final RouteInfoPainter thePainter) {
+        myRouteInfoPainter = thePainter;
+        updatePainters();
+    }
 
 
 
