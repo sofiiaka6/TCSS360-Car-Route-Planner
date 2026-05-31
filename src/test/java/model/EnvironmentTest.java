@@ -22,7 +22,7 @@ class EnvironmentTest {
     void testEnvironmentEnumOrdering() {
         assertEquals(Environment.CLEAR, Environment.values()[0]);
         assertEquals(Environment.LIGHT_RAIN, Environment.values()[1]);
-        assertEquals(Environment.LIGHT_SNOW, Environment.values()[2]);
+        assertEquals(Environment.LIGHT_FOG, Environment.values()[2]);
         assertEquals(Environment.LIGHT_SNOW, Environment.values()[3]);
         assertEquals(Environment.HEAVY_RAIN, Environment.values()[4]);
         assertEquals(Environment.DENSE_FOG, Environment.values()[5]);
