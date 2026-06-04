@@ -21,7 +21,7 @@ public class MapGraph {
         myAdjacencyList.put(theIntersection, new ArrayList<>());
     }
 
-    public void addRoad(Road theRoad) {
+    public void addRoad(final Road theRoad) {
         myRoads.add(theRoad);
         // add to adjacency list so we can look up neighbors
         myAdjacencyList
@@ -62,15 +62,17 @@ public class MapGraph {
         double minDistance = Double.MAX_VALUE;
 
         for (Intersection intersection : myIntersections) {
-            //difference in distance between geographic point and intersection
-            double distance = Math.abs(intersection.getX() - theLat)
-                    + Math.abs(intersection.getY() - theLon);
-            //found valid intersection
+            double latDiff = intersection.getX() - theLat;
+            double lonDiff = intersection.getY() - theLon;
+
+            double distance = latDiff * latDiff + lonDiff * lonDiff;
+
             if (distance < minDistance) {
                 minDistance = distance;
                 nearest = intersection;
             }
         }
+
         return nearest;
     }
 

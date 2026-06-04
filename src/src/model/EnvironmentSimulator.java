@@ -30,7 +30,7 @@ public class EnvironmentSimulator {
         Objects.requireNonNull(theRoad, "Road cannot be null");
 
         //check for valid input
-        if (theDensity <= 0 || theDensity > 1) {
+        if (theDensity < 0 || theDensity > 1) {
             System.out.println("Density must be between 0.00 and 1.00.");
         } else {
             theRoad.setTrafficDensity(theDensity);
