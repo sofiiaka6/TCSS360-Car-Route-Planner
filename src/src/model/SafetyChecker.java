@@ -260,7 +260,7 @@ public class SafetyChecker {
 
     // Specifically flags dangerous weather + traffic combination
     // not just high risk in general
-    private boolean hasHighRiskCombination() {
+    public boolean hasHighRiskCombination() {
         for (Road road : myPlannedRoads) {
             boolean badWeather = road.getCondition().getRiskFactor() >= 0.5;
             boolean heavyTraffic = road.getTrafficDensity() >= 0.5;
