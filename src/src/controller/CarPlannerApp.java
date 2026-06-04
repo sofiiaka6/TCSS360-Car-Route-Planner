@@ -1,12 +1,10 @@
 package controller;
 
-import model.MapLoader;
-import model.RoutePlanner;
-import model.SafetyChecker;
+import model.*;
 import view.PlannerDashboard;
-import model.MapGraph;
 
 import javax.swing.*;
+import java.sql.SQLException;
 
 public class CarPlannerApp {
     public static void main(String[] args) {
@@ -14,7 +12,7 @@ public class CarPlannerApp {
             MapGraph graph = new MapGraph();
 
             try {
-                MapLoader.loadFromFile(graph, "map.osm");
+                MapLoader.loadFromFile(graph, "map1.osm");
             } catch (Exception e) {
                 System.out.println("Could not load map.osm, using simulated map. " + e.getMessage());
                 // graph.loadSimulatedMap();
@@ -22,8 +20,13 @@ public class CarPlannerApp {
 
             RoutePlanner routePlanner = new RoutePlanner(graph);
             PlannerDashboard myDashboard = new PlannerDashboard();
-            SafetyChecker mySafetyChecker = routePlanner.getSafetyChecker();
-            CarPlannerController carPlannerController = new CarPlannerController(myDashboard, routePlanner, graph, mySafetyChecker);
+            DatabaseManager databaseManager = null;
+            try {
+                databaseManager = new DatabaseManager();
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+            CarPlannerController carPlannerController = new CarPlannerController(myDashboard, routePlanner, graph, databaseManager);
             myDashboard.setVisible(true);
         });
     }

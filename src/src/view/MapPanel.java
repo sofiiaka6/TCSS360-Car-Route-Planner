@@ -6,6 +6,7 @@ import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.viewer.*;
 import org.jxmapviewer.OSMTileFactoryInfo;
 import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.input.ZoomMouseWheelListenerCenter;
 
 import javax.swing.*;
 import javax.swing.event.MouseInputListener;
@@ -56,6 +57,7 @@ public class MapPanel extends JPanel {
 
         myMapViewer.setAddressLocation(tacoma);
         myMapViewer.setZoom(5);
+        myMapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(myMapViewer));
 
 
         MouseInputListener panListener = new PanMouseInputListener(myMapViewer);

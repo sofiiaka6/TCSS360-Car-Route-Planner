@@ -269,26 +269,37 @@ public class RoutePlanner extends AbstractModel {
     private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
         List<GeoPosition> positions = new ArrayList<>();
 
-        if (thePath == null || thePath.isEmpty()) {
+        if (thePath.isEmpty()) {
             return positions;
         }
 
         positions.add(myStartPoint);
 
-        for (Road road : thePath) {
-            Intersection end = road.getEnd();
+        // Read the start intersection directly from the first road
+        // instead of re-snapping from the click position.
+        // Re-snapping causes null from getOtherEnd() when the snapped node
+        // doesn't match either end of the first road.
+        Intersection current = thePath.get(0).getStart();
 
-            positions.add(new GeoPosition(
-                    end.getX(),
-                    end.getY()
-            ));
+        for (Road road : thePath) {
+            Intersection next;
+
+            if (road.getStart().equals(current)) {
+                next = road.getEnd();
+            } else if (road.getEnd().equals(current)) {
+                next = road.getStart();
+            } else {
+                current = road.getStart();
+                next = road.getEnd();
+            }
+
+            positions.add(new GeoPosition(next.getX(), next.getY()));
+            current = next;
         }
 
         positions.add(myEndPoint);
-
         return positions;
     }
-
 
     public List<GeoPosition> getCalculatedRoute() {
         return myCalculatedRoute;

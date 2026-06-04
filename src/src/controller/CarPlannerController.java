@@ -19,18 +19,25 @@ public class CarPlannerController implements PropertyChangeListener {
     private final RoutePlanner        myRoutePlanner;
     private final MapGraph            myGraph;
     private final EnvironmentSimulator myEnvironmentSimulator;
-    private final SafetyChecker       mySafetyChecker;
+    private final DatabaseManager      myDatabaseManager;
+    private final SafetyChecker     mySafetyChecker;
 
     public CarPlannerController(final PlannerDashboard thePlannerDashboard,
                                 final RoutePlanner theRoutePlanner,
                                 final MapGraph theGraph,
-                                final SafetyChecker theSafetyChecker) {
+                                final DatabaseManager theDatabaseManager) {
 
         myPlannerDashboard    = thePlannerDashboard;
         myRoutePlanner        = theRoutePlanner;
         myGraph               = theGraph;
         myEnvironmentSimulator = new EnvironmentSimulator(theGraph);
-        mySafetyChecker       = theSafetyChecker;
+        myDatabaseManager = theDatabaseManager;
+        mySafetyChecker = myRoutePlanner.getSafetyChecker();
+
+
+        myEnvironmentSimulator.addPropertyChangeListener(this);
+        myRoutePlanner.addPropertyChangeListener(this);
+        myDatabaseManager.addPropertyChangeListener(this);
 
         // Wire simulation panel buttons
         SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
@@ -153,6 +160,9 @@ public class CarPlannerController implements PropertyChangeListener {
             myEnvironmentSimulator.applyTrafficRoad(road, trafficDensity);
         }
 
+        // Collect positions of blocked roads to show on map
+        List<GeoPosition> obstaclePositions = new ArrayList<>();
+
         // Randomly block roads based on obstacle density
         // Uses a fixed seed so the same slider value always blocks the same roads
         // making results consistent and reproducible
@@ -167,18 +177,14 @@ public class CarPlannerController implements PropertyChangeListener {
                 myEnvironmentSimulator.blockRoad(shuffled.get(i));
             }
 
-            // Collect positions of blocked roads to show on map
-            List<GeoPosition> obstaclePositions = new ArrayList<>();
             for (Road road : shuffled.subList(0, Math.min(roadsToBlock, shuffled.size()))) {
                 // Use the midpoint between start and end of the road
                 double midLat = (road.getStart().getX() + road.getEnd().getX()) / 2.0;
                 double midLon = (road.getStart().getY() + road.getEnd().getY()) / 2.0;
                 obstaclePositions.add(new GeoPosition(midLat, midLon));
             }
-
-            myPlannerDashboard.setObstaclePainter(new ObstaclePainter(obstaclePositions));
-
         }
+        myPlannerDashboard.setObstaclePainter(new ObstaclePainter(obstaclePositions));
 
         // Update the Conditions section in the safety panel
         myPlannerDashboard.updateConditions(selectedWeather, trafficPercent);
@@ -221,6 +227,19 @@ public class CarPlannerController implements PropertyChangeListener {
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
         switch (theEvent.getPropertyName()) {
+            case "hazardsUpdated":
+                myPlannerDashboard.updateSafetyReport(
+                        mySafetyChecker.getHazards()
+                );
+                break;
+
+            case "conditionsReset":
+                myPlannerDashboard.resetConditionsDisplay();
+                break;
+
+            case "routeSaved":
+                myPlannerDashboard.updateSafetyLog("Route saved successfully.");
+                break;
 
             case "routeUpdated":
                 myPlannerDashboard.enabledGetDirections(

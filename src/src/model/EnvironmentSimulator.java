@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class EnvironmentSimulator {
+public class EnvironmentSimulator extends AbstractModel {
 
     private List<Environment> myActiveConditions;
 
@@ -22,19 +22,20 @@ public class EnvironmentSimulator {
         Objects.requireNonNull(theCondition, "Environment condition cannot be null");
         Objects.requireNonNull(theRoad, "Road cannot be null");
 
+        Environment oldCondition = theRoad.getCondition();
         theRoad.setCondition(theCondition);
+
+        myChanges.firePropertyChange("weatherChanged", oldCondition, theCondition);
     }
 
     public void applyTrafficRoad(final Road theRoad, final double theDensity) {
 
         Objects.requireNonNull(theRoad, "Road cannot be null");
 
-        //check for valid input
-        if (theDensity <= 0 || theDensity > 1) {
-            System.out.println("Density must be between 0.00 and 1.00.");
-        } else {
-            theRoad.setTrafficDensity(theDensity);
-        }
+        double oldDensity = theRoad.getTrafficDensity();
+        theRoad.setTrafficDensity(theDensity);
+
+        myChanges.firePropertyChange("trafficDensityChanged", oldDensity, theDensity);
     }
 
 
@@ -60,6 +61,8 @@ public class EnvironmentSimulator {
             intersection.setBlocked(false);
         }
         myActiveConditions.clear();
+
+        myChanges.firePropertyChange("conditionReset", false, true);
     }
 
     public void simulateScenario(final List<Environment> theConditions) {

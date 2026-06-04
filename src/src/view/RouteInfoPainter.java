@@ -33,22 +33,22 @@ public class RouteInfoPainter implements Painter<JXMapViewer>{
         int x = (int) point.getX() + 15;
         int y = (int) point.getY() - 45;
 
-        int boxWidth = 150;
-        int boxHeight = 58;
+        int boxWidth = 100;
+        int boxHeight = 50;
 
         g2.setColor(new Color(35, 35, 40));
-        g2.fillRoundRect(x, y, boxWidth, boxHeight, 8, 8);
+        g2.fillRoundRect(x, y, boxWidth, boxHeight, 5, 5);
 
         g2.setColor(Color.BLACK);
         g2.setStroke(new BasicStroke(2));
-        g2.drawRoundRect(x, y, boxWidth, boxHeight, 8, 8);
+        g2.drawRoundRect(x, y, boxWidth, boxHeight, 5, 5);
 
         g2.setColor(Color.WHITE);
-        g2.setFont(new Font("SansSerif", Font.BOLD, 18));
-        g2.drawString("🚗 " + myTimeText, x + 12, y + 24);
+        g2.setFont(new Font("SansSerif", Font.BOLD, 15));
+        g2.drawString("🚗 " + myTimeText, x + 12, y + 18);
 
-        g2.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        g2.drawString(myDistanceText, x + 38, y + 46);
+        g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        g2.drawString(myDistanceText, x + 32, y + 37);
 
         g2.dispose();
     }
