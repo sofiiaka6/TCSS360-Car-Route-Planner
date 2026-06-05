@@ -7,24 +7,44 @@ import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
+/**
+ * A dialog for setting weather, traffic, and obstacle conditions for the simulation.
+ * Provides a live risk preview and buttons to apply or reset the selected conditions.
+ *
+ * @author Sofiia Kabaldina
+ * @version Spring 2026
+ */
 public class SimulationPanel extends JDialog {
 
-    // Weather dropdown
+    /** Dropdown for selecting the current weather condition */
     private final JComboBox<Environment> myWeatherComboBox;
 
-    // Traffic slider — 0 (no traffic) to 100 (gridlock)
-    // We divide by 100.0 when passing to EnvironmentSimulator to get 0.0-1.0
+    /**
+     * Slider controlling traffic density from 0 (no traffic) to 100 (gridlock).
+     * Divided by 100.0 when passed to EnvironmentSimulator to produce a 0.0–1.0 value.
+     */
     private final JSlider myTrafficSlider;
+    /** Label displaying the current traffic density percentage as the slider is dragged. */
     private final JLabel myTrafficLabel;
+    /** Slider controlling what percentage of roads should be randomly blocked as obstacles. */
     private JSlider myObstacleSlider;
+    /** Label displaying the current obstacle density percentage as the slider is dragged. */
     private JLabel myObstacleLabel;
 
     // Buttons
+    /** Button that triggers application of the selected conditions to the map graph. */
     private final JButton myApplyButton;
+    /** Button that resets all controls to their default values and clears applied conditions. */
     private final JButton myResetButton;
+    /** Button that hides the dialog without resetting or applying conditions. */
     private final JButton myCloseButton;
 
-
+    /**
+     * Constructs a SimulationPanel and builds the weather, traffic,
+     * obstacle, and risk preview sections.
+     *
+     * @param theParent - the parent JFrame that owns this dialog
+     */
     public SimulationPanel(final JFrame theParent) {
         // true = modal, blocks the map until user closes this dialog
         super(theParent, "Simulate Conditions", true);
@@ -174,6 +194,12 @@ public class SimulationPanel extends JDialog {
         myCloseButton.addActionListener(e -> setVisible(false));
     }
 
+    /**
+     * Builds and returns the obstacle density section containing a slider and label.
+     * The slider ranges from 0 to 100, representing the percentage of roads to block.
+     *
+     * @return a JPanel containing the obstacle slider and its labels
+     */
     private JPanel buildObstacleSection() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(new TitledBorder("Road Obstacles"));
@@ -200,33 +226,60 @@ public class SimulationPanel extends JDialog {
         return panel;
     }
 
-    // Returns what percentage of roads should be randomly blocked (0.0 to 1.0)
+    /**
+     * Returns the proportion of roads that should be randomly blocked as obstacles.
+     * Converts the obstacle slider value (0–100) to the range [0.0, 1.0].
+     *
+     * @return the obstacle density as a double
+     */
     public double getObstacleDensity() {
         return myObstacleSlider.getValue() / 10000.0;
     }
 
-    // Returns whichever weather condition is currently selected
+    /**
+     * Returns the weather condition currently selected in the dropdown.
+     *
+     * @return the selected Environment value
+     */
     public Environment getSelectedWeather() {
         return (Environment) myWeatherComboBox.getSelectedItem();
     }
 
-    // Returns traffic density as 0.0-1.0 (slider is 0-100)
+    /**
+     * Returns the traffic density as a value between 0.0 and 1.0.
+     * Converts the traffic slider value (0–100) to a decimal fraction.
+     *
+     * @return the traffic density as a double between 0.0 and 1.0
+     */
     public double getTrafficDensity() {
         return myTrafficSlider.getValue() / 100.0;
     }
 
-    // Resets the panel controls back to default visually
+    /**
+     * Resets all panel controls to their default values visually.
+     */
     public void resetControls() {
         myWeatherComboBox.setSelectedItem(Environment.CLEAR);
         myTrafficSlider.setValue(0);
         myObstacleSlider.setValue(0);
     }
 
-    // Listeners — controller wires these up
+    /**
+     * Registers an ActionListener to be called when the Apply Conditions button is clicked.
+     * The controller uses this to read selected values and push them to EnvironmentSimulator.
+     *
+     * @param theListener - the ActionListener to notify on apply
+     */
     public void addApplyListener(final ActionListener theListener) {
         myApplyButton.addActionListener(theListener);
     }
 
+    /**
+     * Registers an ActionListener to be called when the Reset All button is clicked.
+     * The controller uses this to clear all applied conditions from the model.
+     *
+     * @param theListener - the ActionListener to notify on reset
+     */
     public void addResetListener(final ActionListener theListener) {
         myResetButton.addActionListener(theListener);
     }

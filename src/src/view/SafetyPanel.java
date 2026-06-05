@@ -205,14 +205,12 @@ public class SafetyPanel extends JPanel {
         myHazardLog.setText("");
     }
 
-
     private static JLabel makeInfoLabel(final String theText) {
         JLabel label = new JLabel(theText);
         label.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         label.setAlignmentX(LEFT_ALIGNMENT);
         return label;
     }
-
 
     private static Color riskColor(final double theRisk) {
         if (theRisk < 0.3) {

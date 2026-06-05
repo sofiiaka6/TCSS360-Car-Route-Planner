@@ -1,9 +1,6 @@
 package model;
 
-import model.Intersection;
-import model.Road;
 import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 import javax.xml.parsers.SAXParser;
@@ -11,8 +8,29 @@ import javax.xml.parsers.SAXParserFactory;
 import java.io.*;
 import java.util.*;
 
+/**
+ * Parses an OpenStreetMap (.osm) XML file and populates a MapGraph
+ * with intersections and roads. Uses a SAX-based streaming parser for
+ * memory-efficient handling of large map files. Only nodes that appear in
+ * at least one road way are added to the graph as intersections, avoiding
+ * unnecessary object allocation for unreferenced map features.
+ * Road speed limits are read from "maxspeed" tags when present, and
+ * fall back to defaults based on the OSM highway classification otherwise.
+ *
+ * @author Sofiia Kabaldina
+ * @version Spring 2026
+ */
 public class MapLoader {
 
+    /**
+     * Loads intersections and roads from the given OSM resource file into theGraph.
+     * The file is resolved from the classpath using the class loader.
+     *
+     * @param theGraph - the MapGraph to populate with parsed intersections and roads
+     * @param theFilename - the classpath-relative path to the .osm XML file
+     * @throws FileNotFoundException if the resource cannot be found on the classpath
+     * @throws Exception if the SAX parser encounters a malformed XML document
+     */
     public static void loadFromFile(MapGraph theGraph, String theFilename) throws Exception {
         InputStream fileStream = MapLoader.class
                 .getClassLoader()
@@ -49,6 +67,13 @@ public class MapLoader {
 
     // ── SAX event handler ────────────────────────────────────────────────────
 
+    /**
+     * SAX event handler that processes OSM XML node and way elements to build
+     * the raw data structures later used to populate the graph.
+     * Intersection objects are created lazily — only when a node ID is first
+     * referenced by a road way — to avoid allocating objects for the many OSM
+     * nodes that represent non-road features such as buildings or POIs.
+     */
     private static class OsmHandler extends DefaultHandler {
 
         // Lean node storage: only id → lat/lon/label (no full objects yet)
@@ -67,6 +92,18 @@ public class MapLoader {
         private String  myRoadType;
         private final List<String> myCurWayNodes = new ArrayList<>();
 
+
+        /**
+         * Handles the opening tag of an OSM XML element.
+         * Processes {@code node}, {@code way}, {@code nd}, and {@code tag} elements,
+         * recording coordinates, names, highway classification, one-way status,
+         * and speed limits as they are encountered.
+         *
+         * @param uri - the namespace URI
+         * @param localName - the local name without prefix
+         * @param qName - the qualified element name (e.g. "node", "way", "tag")
+         * @param attrs - the attributes attached to the opening element
+         */
         @Override
         public void startElement(String uri, String localName,
                                  String qName, Attributes attrs) {
@@ -125,6 +162,18 @@ public class MapLoader {
             }
         }
 
+        /**
+         * Handles the closing tag of an OSM XML element.
+         * On {@code </node>}, clears the in-node flag.
+         * On {@code </way>}, constructs {@link Road} objects for each consecutive
+         * pair of node references in the way, applying a default speed if no
+         * {@code maxspeed} tag was present. Bidirectional roads are added in both
+         * directions unless the way is tagged as one-way.
+         *
+         * @param uri - the namespace URI (unused for OSM)
+         * @param localName - the local name without prefix (unused for OSM)
+         * @param qName - the qualified element name (e.g. "node", "way")
+         */
         @Override
         public void endElement(String uri, String localName, String qName) {
             switch (qName) {
@@ -177,6 +226,13 @@ public class MapLoader {
 
     // ── Helpers (unchanged logic, same as before) ────────────────────────────
 
+    /**
+     * Returns a default speed limit in mph for the given OSM highway type.
+     * Used when a road way does not include a "maxspeed" tag.
+     *
+     * @param theRoadType - the OSM highway classification string (e.g. "residential")
+     * @return the default speed limit in mph for that road type, or 30 if unknown
+     */
     private static int getDefaultSpeed(String theRoadType) {
         if (theRoadType == null) return 30;
         switch (theRoadType) {
@@ -189,6 +245,15 @@ public class MapLoader {
         }
     }
 
+    /**
+     * Calculates the great-circle distance in miles between two geographic coordinates.
+     *
+     * @param lat1 - the latitude of the first point in decimal degrees
+     * @param lon1 - the longitude of the first point in decimal degrees
+     * @param lat2 - the latitude of the second point in decimal degrees
+     * @param lon2 - the longitude of the second point in decimal degrees
+     * @return the distance between the two points in miles
+     */
     private static double calculateDistanceMiles(double lat1, double lon1,
                                                  double lat2, double lon2) {
         final int    EARTH_RADIUS_KM = 6371;

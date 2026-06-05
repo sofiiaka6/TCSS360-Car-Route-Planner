@@ -302,7 +302,7 @@ public class CarPlannerController implements PropertyChangeListener {
         // Check if any road is undriveable before calculating time
         boolean hasUndriveableRoad = false;
         for (Road road : roads) {
-            if (road.isEffectivelyUndriveable()) {
+            if (road.isEffectivelyUndrivable()) {
                 hasUndriveableRoad = true;
                 break;
             }

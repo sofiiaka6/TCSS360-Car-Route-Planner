@@ -15,7 +15,6 @@ public class CarPlannerApp {
                 MapLoader.loadFromFile(graph, "map1.osm");
             } catch (Exception e) {
                 System.out.println("Could not load map.osm, using simulated map. " + e.getMessage());
-                // graph.loadSimulatedMap();
             }
 
             RoutePlanner routePlanner = new RoutePlanner(graph);
