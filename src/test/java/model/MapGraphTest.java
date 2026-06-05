@@ -124,13 +124,13 @@ class MapGraphTest {
         mp.addIntersection(int2);
         mp.addIntersection(int3);
 
-        //(1.1, 1.1) is closest to int1 at (1, 1)
+        //(1.1, 1.1) is closest to int1 (1, 1)
         assertEquals(int1, mp.getNearestIntersection(1.1, 1.1));
 
-        //(2.1, 2.1) is closest to int2 at (2, 2)
+        //(2.1, 2.1) is closest to int2 (2, 2)
         assertEquals(int2, mp.getNearestIntersection(2.1, 2.1));
 
-        //(3.1, 1.1) is closest to int3 at (3, 1)
+        //(3.1, 1.1) is closest to int3 (3, 1)
         assertEquals(int3, mp.getNearestIntersection(3.1, 1.1));
 
     }
