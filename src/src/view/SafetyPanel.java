@@ -8,27 +8,54 @@ import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.util.List;
 
+/**
+ * Displays route safety information, active simulation conditions,
+ * and detected route hazards.
+ *
+ * @author Chene Van der Walt
+ * @version Spring 2026
+ */
 public class SafetyPanel extends JPanel {
 
-    //  Route Info
+    /** Label displaying the route distance. */
     private JLabel myDistanceLabel;
+
+    /** Label displaying the estimated travel time. */
     private JLabel myTravelTimeLabel;
+
+    /** Label displaying the average route risk. */
     private JLabel myAvgRiskLabel;
 
     //  Conditions
+    /** Label displaying the active weather condition. */
     private JLabel myWeatherLabel;
+
+    /** Label displaying the active traffic percentage. */
     private JLabel myTrafficLabel;
+
+    /** Label displaying the combined weather and traffic risk. */
     private JLabel myCombinedRiskLabel;
 
     //  Safety Log
+    /** Text area displaying route hazards or safety messages. */
     private JTextArea myHazardLog;
+
+    /** Label displaying the overall safety status. */
     private JLabel mySafetyStatusLabel;
 
     // Colors for the status
+    /** Color used when the route is considered safe. */
     private static final Color COLOR_SAFE = new Color(0, 140, 0);
+
+    /** Color used when the route has moderate risk. */
     private static final Color COLOR_MODERATE = new Color(190, 120, 0);
+
+    /** Color used when the route has high risk. */
     private static final Color COLOR_HIGH = Color.RED;
 
+    /**
+     * Constructs the safety panel and initializes all display sections.
+     */
     public SafetyPanel() {
         setPreferredSize(new Dimension(0, 180));
         setLayout(new GridLayout(1, 3, 6, 0));
@@ -45,7 +72,11 @@ public class SafetyPanel extends JPanel {
         resetHazards();
     }
 
-
+    /**
+     * Builds the route information section.
+     *
+     * @return a panel containing distance, travel time, and average risk labels
+     */
     private JPanel buildRouteInfoSection() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -71,6 +102,11 @@ public class SafetyPanel extends JPanel {
         return panel;
     }
 
+    /**
+     * Builds the active conditions section.
+     *
+     * @return a panel containing weather, traffic, and combined risk labels
+     */
     private JPanel buildConditionsSection() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -92,6 +128,11 @@ public class SafetyPanel extends JPanel {
         return panel;
     }
 
+    /**
+     * Builds the safety report section.
+     *
+     * @return a panel containing the safety status and hazard log
+     */
     private JPanel buildSafetyLogSection() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
         panel.setBorder(new TitledBorder("Safety Report"));
@@ -111,16 +152,22 @@ public class SafetyPanel extends JPanel {
         myHazardLog.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
         myHazardLog.setBackground(new Color(245, 245, 245));
 
-
-        JScrollPane scroll = new JScrollPane(myHazardLog);
-        scroll.setBorder(null);
+        JScrollPane scrollPane = new JScrollPane(myHazardLog);
+        scrollPane.setBorder(null);
 
         panel.add(mySafetyStatusLabel, BorderLayout.NORTH);
-        panel.add(scroll, BorderLayout.CENTER);
+        panel.add(scrollPane, BorderLayout.CENTER);
 
         return panel;
     }
 
+    /**
+     * Updates the route distance, estimated travel time, and average risk display.
+     *
+     * @param theDistanceMiles the total route distance in miles
+     * @param theTravelTimeHours the estimated travel time in hours
+     * @param theAvgRisk the average risk value for the route
+     */
     public void updateRouteInfo(final double theDistanceMiles,
                                 final double theTravelTimeHours,
                                 final double theAvgRisk) {
@@ -129,19 +176,25 @@ public class SafetyPanel extends JPanel {
         int hours = totalMinutes / 60;
         int minutes = totalMinutes % 60;
 
-        String timeStr = (hours > 0)
+        String timeString = (hours > 0)
                 ? String.format("%d hr %d min", hours, minutes)
                 : String.format("%d min", minutes);
 
         myDistanceLabel.setText(String.format("Distance:      %.2f mi", theDistanceMiles));
-        myTravelTimeLabel.setText("Estimate time:     " + timeStr);
+        myTravelTimeLabel.setText("Estimate time:     " + timeString);
 
-        String riskStr = String.format("%.2f", theAvgRisk);
-        myAvgRiskLabel.setText("Average risk:      " + riskStr);
+        String riskString = String.format("%.2f", theAvgRisk);
+        myAvgRiskLabel.setText("Average risk:      " + riskString);
         myAvgRiskLabel.setForeground(riskColor(theAvgRisk));
     }
 
 
+    /**
+     * Updates the displayed weather, traffic, and combined risk conditions.
+     *
+     * @param theWeather the active weather condition
+     * @param theTrafficPercent the active traffic density as a percentage
+     */
     public void updateConditions(final Environment theWeather, final int theTrafficPercent) {
         double weatherRisk = theWeather.getRiskFactor();
         double trafficRisk = theTrafficPercent / 100.0;
@@ -157,6 +210,11 @@ public class SafetyPanel extends JPanel {
     }
 
 
+    /**
+     * Updates the safety report based on detected hazards.
+     *
+     * @param theHazards the list of detected hazard messages
+     */
     public void updateSafetyReport(final List<String> theHazards) {
         if (theHazards == null || theHazards.isEmpty()) {
             mySafetyStatusLabel.setText("Route is safe.");
@@ -166,16 +224,21 @@ public class SafetyPanel extends JPanel {
             mySafetyStatusLabel.setText("Hazards detected (" + theHazards.size() + ")");
             mySafetyStatusLabel.setForeground(COLOR_HIGH);
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder hazardText = new StringBuilder();
             for (String hazard : theHazards) {
-                sb.append("• ").append(hazard).append("\n");
+                hazardText.append("• ").append(hazard).append("\n");
             }
-            myHazardLog.setText(sb.toString().trim());
+            myHazardLog.setText(hazardText.toString().trim());
         }
         myHazardLog.setCaretPosition(0);
     }
 
 
+    /**
+     * Displays a custom message in the safety log.
+     *
+     * @param theMessage the message to display
+     */
     public void updateLog(final String theMessage) {
         mySafetyStatusLabel.setForeground(UIManager.getColor("Label.foreground"));
 
@@ -185,6 +248,9 @@ public class SafetyPanel extends JPanel {
 
     // ── Reset helpers ─────────────────────────────────────────────────────────
 
+    /**
+     * Resets the route information labels to their default values.
+     */
     public void resetRouteInfo() {
         myDistanceLabel.setText("Distance: —");
         myTravelTimeLabel.setText("Estimate time: —");
@@ -192,6 +258,9 @@ public class SafetyPanel extends JPanel {
         myAvgRiskLabel.setForeground(UIManager.getColor("Label.foreground"));
     }
 
+    /**
+     * Resets the active condition labels to their default values.
+     */
     public void resetConditions() {
         myWeatherLabel.setText("Weather:       CLEAR (risk 0.0)");
         myTrafficLabel.setText("Traffic:       0%");
@@ -199,12 +268,21 @@ public class SafetyPanel extends JPanel {
         myCombinedRiskLabel.setForeground(COLOR_SAFE);
     }
 
+    /**
+     * Clears the hazard log and resets the safety status.
+     */
     public void resetHazards() {
         mySafetyStatusLabel.setText("No route calculated.");
         mySafetyStatusLabel.setForeground(UIManager.getColor("Label.foreground"));
         myHazardLog.setText("");
     }
 
+    /**
+     * Creates a formatted information label.
+     *
+     * @param theText the text to display in the label
+     * @return the formatted JLabel
+     */
     private static JLabel makeInfoLabel(final String theText) {
         JLabel label = new JLabel(theText);
         label.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
@@ -212,6 +290,12 @@ public class SafetyPanel extends JPanel {
         return label;
     }
 
+    /**
+     * Returns the display color associated with a risk value.
+     *
+     * @param theRisk the risk value to evaluate
+     * @return the color representing the risk level
+     */
     private static Color riskColor(final double theRisk) {
         if (theRisk < 0.3) {
             return COLOR_SAFE;

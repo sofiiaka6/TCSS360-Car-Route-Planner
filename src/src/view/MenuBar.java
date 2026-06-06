@@ -2,19 +2,40 @@ package view;
 
 import javax.swing.*;
 
+/**
+ * Menu bar for the route planner application.
+ * Provides file management and help-related menu options.
+ *
+ * @author Chene Van der Walt
+ * @version Spring 2026
+ */
 public class MenuBar extends JMenuBar {
 
+    /** File menu containing route save and load options. */
     private JMenu myFile;
+
+    /** Help menu containing application information and instructions. */
     private JMenu myHelp;
 
+    /** Menu item used to save a route. */
     private JMenuItem mySaveRoute;
 
-
+    /** Menu item used to load a previously saved route. */
     private JMenuItem myLoadRoute;
+
+    /** Menu item displaying application information. */
     private JMenuItem myAbout;
+
+    /** Menu item used to exit the application. */
     private JMenuItem myExit;
+
+    /** Menu item displaying application instructions. */
     private JMenuItem myInstructions;
 
+    /**
+     * Constructs the application menu bar and initializes all menus
+     * and menu items.
+     */
     public MenuBar() {
 
         myFile = new JMenu("File");
@@ -40,25 +61,48 @@ public class MenuBar extends JMenuBar {
 
     }
 
-    //getters
-
-    public JMenuItem getMySaveRoute() {
+    /**
+     * Returns the Save Route menu item.
+     *
+     * @return the Save Route menu item
+     */
+    public JMenuItem getSaveRoute() {
         return mySaveRoute;
     }
 
-    public JMenuItem getMyAbout() {
+    /**
+     * Returns the About menu item.
+     *
+     * @return the About menu item
+     */
+    public JMenuItem getAbout() {
         return myAbout;
     }
 
-    public JMenuItem getMyLoadRoute() {
+    /**
+     * Returns the Load Route menu item.
+     *
+     * @return the Load Route menu item
+     */
+    public JMenuItem getLoadRoute() {
         return myLoadRoute;
     }
 
-    public JMenuItem getMyInstructions() {
+    /**
+     * Returns the Instructions menu item.
+     *
+     * @return the Instructions menu item
+     */
+    public JMenuItem getInstructions() {
         return myInstructions;
     }
 
-    public JMenuItem getMyExit() {
+    /**
+     * Returns the Exit menu item.
+     *
+     * @return the Exit menu item
+     */
+    public JMenuItem getExit() {
         return myExit;
     }
 }

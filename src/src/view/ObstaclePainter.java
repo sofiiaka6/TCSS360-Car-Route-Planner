@@ -73,12 +73,12 @@ public class ObstaclePainter implements Painter<JXMapViewer> {
 
         if (myObstaclePositions.isEmpty()) return;
 
-        Graphics2D g = (Graphics2D) theGraphics.create();
+        Graphics2D graphicsCopy = (Graphics2D) theGraphics.create();
 
         Rectangle rect = theMap.getViewportBounds();
-        g.translate(-rect.x, -rect.y);
+        graphicsCopy.translate(-rect.x, -rect.y);
 
-        g.setRenderingHint(
+        graphicsCopy.setRenderingHint(
                 RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);
 
@@ -91,19 +91,19 @@ public class ObstaclePainter implements Painter<JXMapViewer> {
 
             if (myObstacleImage != null) {
                 // Draw image centered on the position
-                g.drawImage(myObstacleImage,
+                graphicsCopy.drawImage(myObstacleImage,
                         x - ICON_SIZE / 2,
                         y - ICON_SIZE / 2,
                         ICON_SIZE, ICON_SIZE, null);
             } else {
                 // Fallback — draw a red X if image not found
-                g.setColor(Color.RED);
-                g.setStroke(new BasicStroke(3));
-                g.drawLine(x - 8, y - 8, x + 8, y + 8);
-                g.drawLine(x + 8, y - 8, x - 8, y + 8);
+                graphicsCopy.setColor(Color.RED);
+                graphicsCopy.setStroke(new BasicStroke(3));
+                graphicsCopy.drawLine(x - 8, y - 8, x + 8, y + 8);
+                graphicsCopy.drawLine(x + 8, y - 8, x - 8, y + 8);
             }
         }
 
-        g.dispose();
+        graphicsCopy.dispose();
     }
 }

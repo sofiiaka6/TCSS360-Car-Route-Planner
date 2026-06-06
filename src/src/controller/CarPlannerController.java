@@ -313,7 +313,7 @@ public class CarPlannerController implements PropertyChangeListener {
                 break;
 
             case "routeUpdated":
-                myPlannerDashboard.enabledGetDirections(
+                myPlannerDashboard.setGetDirectionsEnabled(
                         (Boolean) theEvent.getNewValue());
                 break;
             case "alternativeFound":
