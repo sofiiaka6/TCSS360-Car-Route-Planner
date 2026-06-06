@@ -9,13 +9,29 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Manages the SQLite database used to persist and retrieve route records.
+ * Opens (or creates) the database on construction, ensures the {@code routes}
+ * table exists, and exposes methods to save and load {@link RouteRecord} objects.
+ * Fires a {@code "saveRoute"} property-change event after a successful save.
+ *
+ * @author Abby Hinds, Sofiia Kabaldina
+ * @version Spring 2026
+ */
 public class DatabaseManager extends AbstractModel {
 
     //Connection is a JDBC object that keeps the connection to SQLite
     private Connection myConnection;
 
+    /** JDBC URL pointing to the SQLite database file. */
     private String myDatabaseURL;
 
+    /**
+     * Opens (or creates) the default {@code myRoutes.db} SQLite database and
+     * ensures the {@code routes} table exists.
+     *
+     * @throws SQLException if a database access error occurs
+     */
     //constructor
     public DatabaseManager() throws SQLException {
         try {
@@ -35,6 +51,14 @@ public class DatabaseManager extends AbstractModel {
         }
     }
 
+    /**
+     * Opens the SQLite database at the given URL and ensures the {@code routes} table exists.
+     * Intended for testing so that tests run against an isolated database instead of
+     * the production {@code myRoutes.db} file.
+     *
+     * @param theURL the JDBC URL of the test database (e.g. {@code "jdbc:sqlite::memory:"})
+     * @throws SQLException if the JDBC driver is not found or a database access error occurs
+     */
     //for testing, can't add records to app database
     public DatabaseManager(final String theURL) throws SQLException {
         try {
@@ -49,11 +73,22 @@ public class DatabaseManager extends AbstractModel {
         }
     }
 
+    /**
+     * Returns the active JDBC connection, primarily used for running queries in tests.
+     *
+     * @return the current {@link Connection} to the SQLite database
+     */
     //getter for running queries
     public Connection getConnection() {
         return myConnection;
     }
 
+    /**
+     * Builds the SQL statement that creates the {@code routes} table if it does not
+     * already exist, with columns for ID, Start, End, Distance, Duration, and Hazards.
+     *
+     * @return the {@code CREATE TABLE IF NOT EXISTS} SQL string
+     */
     private static String createTable() {
         //SQL statement for creating a new table
         var sql = "CREATE TABLE IF NOT EXISTS routes ("
@@ -67,6 +102,12 @@ public class DatabaseManager extends AbstractModel {
         return sql;
     }
 
+    /**
+     * Persists a route record to the database and fires a {@code "saveRoute"}
+     * property-change event on success.
+     *
+     * @param theRoute the {@link RouteRecord} to insert into the {@code routes} table
+     */
     //saveRoute(record: RouteRecord): void
     public void saveRoute(final RouteRecord theRoute) {
 
@@ -124,6 +165,14 @@ public class DatabaseManager extends AbstractModel {
 //        //myChanges.firePropertyChange("loadRoute", , );
 //    }
 
+    /**
+     * Retrieves all route records stored in the database.
+     * The hazard strings are parsed from their stored list representation back into
+     * individual hazard entries.
+     *
+     * @return a {@link List} of all {@link RouteRecord} objects in the {@code routes} table,
+     *         or an empty list if the table is empty or a database error occurs
+     */
     public List<RouteRecord> loadAllRoutes() {
         //SELECT * FROM routes;
         var sql = "SELECT * FROM routes;";
@@ -164,9 +213,15 @@ public class DatabaseManager extends AbstractModel {
         return routes;
     }
 
+    /**
+     * Returns the next available route ID by querying the current maximum ID in the
+     * {@code routes} table and incrementing it by one. Returns {@code 1} if the table
+     * is empty or a database error occurs.
+     *
+     * @return the next integer ID to use when inserting a new route record
+     */
     //sets correct ID to route
     //starts at one and increments
-
     public int getNextId() {
 
         //selects max id from database and sets the next route to id + 1

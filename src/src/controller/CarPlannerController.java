@@ -13,6 +13,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * MVC controller that connects the {@link view.PlannerDashboard} (view) to the
+ * {@link model.RoutePlanner}, {@link model.MapGraph}, {@link model.EnvironmentSimulator},
+ * {@link model.DatabaseManager}, and {@link model.SafetyChecker} (model).
+ * Registers listeners on both the view and the model, and reacts to property-change
+ * events fired by the model to keep the UI in sync.
+ *
+ * @author Chene van der Walt, Sofiia Kabaldina
+ * @version Spring 2026
+ *
+ */
 public class CarPlannerController implements PropertyChangeListener {
 
     private final PlannerDashboard    myPlannerDashboard;
@@ -22,6 +33,15 @@ public class CarPlannerController implements PropertyChangeListener {
     private final DatabaseManager      myDatabaseManager;
     private final SafetyChecker     mySafetyChecker;
 
+    /**
+     * Creates the controller, wires all model-to-view and view-to-model listeners,
+     * and shows the initial status prompt in the safety log.
+     *
+     * @param thePlannerDashboard the main application window
+     * @param theRoutePlanner     the route-planning model
+     * @param theGraph            the map graph containing intersections and roads
+     * @param theDatabaseManager  the database manager for saving and loading routes
+     */
     public CarPlannerController(final PlannerDashboard thePlannerDashboard,
                                 final RoutePlanner theRoutePlanner,
                                 final MapGraph theGraph,
@@ -54,12 +74,14 @@ public class CarPlannerController implements PropertyChangeListener {
 
     // ── Listener wiring ───────────────────────────────────────────────────────
 
+    /** Registers all view listeners (menu bar, control panel, and map). */
     private void addListeners() {
         addMenuBarListeners();
         addControlPanelListeners();
         addMapListener();
     }
 
+    /** Registers listeners for all menu-bar actions (About, Exit, Instructions, Load, Save). */
     private void addMenuBarListeners() {
         myPlannerDashboard.addAboutListener(e -> about());
         myPlannerDashboard.addExitListener(e -> exit());
@@ -68,12 +90,14 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.addSaveRouteListener(e -> saveRoute());
     }
 
+    /** Registers listeners for the control panel buttons (Plan Route, Simulate, Clear). */
     private void addControlPanelListeners() {
         myPlannerDashboard.addPlanRouteListener(e -> planRoute());
         myPlannerDashboard.addSimulateConditionsListener(e -> simulateConditions());
         myPlannerDashboard.addClearListener(e -> clearMap());
     }
 
+    /** Registers the single map-click listener on the dashboard. */
     private void addMapListener() {
         // Single listener registered once — no double-registration
         myPlannerDashboard.setMapClickedListener(this::onMapClicked);
@@ -81,6 +105,13 @@ public class CarPlannerController implements PropertyChangeListener {
 
     // ── Map click ─────────────────────────────────────────────────────────────
 
+    /**
+     * Handles a map click by snapping to the nearest intersection and registering
+     * it as either the start or end point. If both points are already set, the
+     * existing route is cleared and a fresh selection begins.
+     *
+     * @param thePosition the geographic position where the user clicked
+     */
     public void onMapClicked(final GeoPosition thePosition) {
         // If both points are already set, clicking starts a fresh route
         if (myRoutePlanner.getMyStartPoint() != null
@@ -116,6 +147,10 @@ public class CarPlannerController implements PropertyChangeListener {
 
     // ── Route planning ────────────────────────────────────────────────────────
 
+    /**
+     * Triggers route calculation if both start and end points have been selected.
+     * Displays a warning dialog if the points have not been set yet.
+     */
     public void planRoute() {
         if (!myRoutePlanner.routeSelected()) {
             JOptionPane.showMessageDialog(myPlannerDashboard,
@@ -127,6 +162,10 @@ public class CarPlannerController implements PropertyChangeListener {
         myRoutePlanner.calculateRoute();
     }
 
+    /**
+     * Clears all selected points and route overlays from the map and resets
+     * the safety log prompt so the user can begin a new selection.
+     */
     public void clearMap() {
         myRoutePlanner.clearPoints();
         myPlannerDashboard.clearMap();
@@ -135,10 +174,17 @@ public class CarPlannerController implements PropertyChangeListener {
 
     // ── Simulation ────────────────────────────────────────────────────────────
 
+    /** Opens the simulation panel so the user can adjust weather, traffic, and obstacle settings. */
     private void simulateConditions() {
         myPlannerDashboard.showSimulationPanel();
     }
 
+    /**
+     * Reads the current simulation-panel settings (weather, traffic density, obstacle
+     * density) and applies them to every road and intersection in the graph.
+     * Randomly blocks roads according to the obstacle density using a fixed seed for
+     * reproducibility, updates the obstacle painter, and recalculates the active route.
+     */
     private void applyConditions() {
         SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
         Environment selectedWeather = simPanel.getSelectedWeather();
@@ -198,6 +244,10 @@ public class CarPlannerController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Resets all environmental conditions to their defaults (clear weather, no traffic,
+     * no obstacles), clears obstacle overlays, and recalculates the active route if one exists.
+     */
     private void resetConditions() {
         myEnvironmentSimulator.resetConditions(myGraph);
         myPlannerDashboard.getSimulationPanel().resetControls();
@@ -211,6 +261,13 @@ public class CarPlannerController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Maps an average risk factor to a route color: green for low risk (&lt;0.3),
+     * orange for moderate risk (&lt;0.6), and red for high risk (&ge;0.6).
+     *
+     * @param theRisk the average risk factor in the range [0.0, 1.0]
+     * @return the {@link Color} representing the safety level of the route
+     */
     private Color getRouteColor(final double theRisk) {
         if(theRisk < 0.3) {
             return new Color(0, 160, 0); // safe = green
@@ -224,6 +281,20 @@ public class CarPlannerController implements PropertyChangeListener {
 
     // ── Property change handler ───────────────────────────────────────────────
 
+    /**
+     * Responds to property-change events fired by the model.
+     * Handled events:
+     * <ul>
+     *   <li>{@code "hazardsUpdated"} — refreshes the safety-hazard report</li>
+     *   <li>{@code "conditionsReset"} — resets the conditions display</li>
+     *   <li>{@code "routeSaved"} — confirms the save in the safety log</li>
+     *   <li>{@code "routeUpdated"} — enables or disables the Directions button</li>
+     *   <li>{@code "alternativeFound"} — informs the user whether a safer alternative was found</li>
+     *   <li>{@code "routeCalculated"} — delegates to {@link #onRouteCalculated}</li>
+     * </ul>
+     *
+     * @param theEvent the property-change event from the model
+     */
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
         switch (theEvent.getPropertyName()) {
@@ -275,6 +346,13 @@ public class CarPlannerController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the {@code "routeCalculated"} event by drawing the route on the map,
+     * computing distance and travel time, and updating the route-info and safety panels.
+     * If any road along the route is undriveable, the user is prompted to reset conditions.
+     *
+     * @param theEvent the property-change event (unused; route data is pulled from the model)
+     */
     private void onRouteCalculated(final PropertyChangeEvent theEvent) {
         final List<GeoPosition> route = myRoutePlanner.getCalculatedRoute();
 
@@ -364,6 +442,10 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.updateSafetyReport(safetyChecker.getHazards());
     }
 
+    /**
+     * Updates the safety log with the current start and end coordinates, or with
+     * prompts guiding the user to select the next point.
+     */
     public void updateStatusLog() {
         final GeoPosition start = myRoutePlanner.getMyStartPoint();
         final GeoPosition end   = myRoutePlanner.getMyEndPoint();
@@ -386,6 +468,7 @@ public class CarPlannerController implements PropertyChangeListener {
         myPlannerDashboard.updateSafetyLog(sb.toString());
     }
 
+    /** Prompts the user to confirm exit and terminates the application if confirmed. */
     private void exit() {
         int result = JOptionPane.showConfirmDialog(myPlannerDashboard,
                 "Are you sure you want to exit?",
@@ -395,6 +478,10 @@ public class CarPlannerController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Saves the currently selected route. Displays a warning if no route has been selected,
+     * or an informational dialog while the save is in progress.
+     */
     private void saveRoute() {
         if (!myRoutePlanner.routeSelected()) {
             JOptionPane.showMessageDialog(myPlannerDashboard,
@@ -406,11 +493,13 @@ public class CarPlannerController implements PropertyChangeListener {
                 "Saving Route…", "Save Route", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Loads a previously saved route and displays an informational dialog during loading. */
     private void loadRoute() {
         JOptionPane.showMessageDialog(myPlannerDashboard,
                 "Loading Route…", "Load Route", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Displays the About dialog with a brief description of the application. */
     private void about() {
         JOptionPane.showMessageDialog(myPlannerDashboard,
                 "Route-planning and safety-checking application for autonomous cars.\n"
@@ -420,6 +509,7 @@ public class CarPlannerController implements PropertyChangeListener {
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Displays the Instructions dialog explaining the five steps to plan and simulate a route. */
     private void instructions() {
         JOptionPane.showMessageDialog(myPlannerDashboard,
                 "How to use Self-Driving Car Route Planner and Safety Checker:\n\n"
