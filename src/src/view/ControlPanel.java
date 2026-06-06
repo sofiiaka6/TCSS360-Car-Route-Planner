@@ -2,6 +2,7 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Objects;
 
 /**
  * Creates and manages the main control buttons used by the route planner.
@@ -29,7 +30,7 @@ public class ControlPanel {
     public ControlPanel() {
 
         ImageIcon directionsIcon = new ImageIcon(
-                getClass().getClassLoader().getResource("directions-icon-size_128.png"));
+                Objects.requireNonNull(getClass().getClassLoader().getResource("directions-icon-size_128.png")));
 
         Image scaledDirectiionIcon = directionsIcon.getImage()
                 .getScaledInstance(20, 20, Image.SCALE_SMOOTH);
@@ -45,7 +46,7 @@ public class ControlPanel {
         mySimulateConditionsButton = new JButton("Simulate Conditions");
 
         ImageIcon clearIcon = new ImageIcon(
-                getClass().getClassLoader().getResource("clear.png"));
+                Objects.requireNonNull(getClass().getClassLoader().getResource("clear.png")));
 
         Image scaledClearIcon = clearIcon.getImage()
                 .getScaledInstance(20, 20, Image.SCALE_SMOOTH);
