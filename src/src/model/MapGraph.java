@@ -14,14 +14,14 @@ import java.util.*;
 public class MapGraph {
 
     /** All intersections (vertices) in the graph. */
-    private List<Intersection> myIntersections;
+    private final List<Intersection> myIntersections;
     /** All roads (edges) in the graph. */
-    private List<Road> myRoads;
+    private final List<Road> myRoads;
     /**
      * Adjacency list mapping each intersection to the roads connected to it.
      * Each road appears in the lists of both its start and end intersections.
      */
-    private Map<Intersection, List<Road>> myAdjacencyList;
+    private final Map<Intersection, List<Road>> myAdjacencyList;
 
     /**
      * Constructs an empty MapGraph with no intersections or roads.
@@ -37,7 +37,7 @@ public class MapGraph {
      *
      * @param theIntersection - the intersection to add
      */
-    public void addIntersection(Intersection theIntersection) {
+    public void addIntersection(final Intersection theIntersection) {
         myIntersections.add(theIntersection);
         myAdjacencyList.put(theIntersection, new ArrayList<>());
     }
@@ -48,7 +48,7 @@ public class MapGraph {
      *
      * @param theRoad - the road to add
      */
-    public void addRoad(Road theRoad) {
+    public void addRoad(final Road theRoad) {
         myRoads.add(theRoad);
         // add to adjacency list so we can look up neighbors
         myAdjacencyList
@@ -68,7 +68,7 @@ public class MapGraph {
      * @return a list of roads connected to the intersection,
      *         or an empty list if the intersection is not in the graph
      */
-    public List<Road> getNeighbors(Intersection theIntersection) {
+    public List<Road> getNeighbors(final Intersection theIntersection) {
         return myAdjacencyList.getOrDefault(theIntersection, new ArrayList<>());
     }
 
@@ -89,7 +89,6 @@ public class MapGraph {
     public List<Road> getRoads() {
         return myRoads;
     }
-
 
     /**
      * Finds the intersection closest to the given latitude and longitude.

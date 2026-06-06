@@ -4,31 +4,59 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Analyzes a planned route for safety hazards and suggests alternative routes
+ * when the primary route is unsafe. Hazards detected include blocked roads,
+ * blocked intersections, sharp or hairpin turns, and dangerous weather and traffic
+ * combinations. Fires a "hazardsUpdated" property change event after each analysis
+ * so the view can refresh the safety log panel.
+ *
+ * @author Abby Hinds, Sofiia Kabaldina
+ * @version Spring 2026
+ */
 public class SafetyChecker extends AbstractModel {
 
-    // Risk threshold — if average risk per road exceeds this, route is unsafe
+    /**
+     * Average combined risk threshold above which a route is considered unsafe.
+     * Roads with risk exceeding this are blocked when searching for alternatives.
+     */
     private static final double UNSAFE_RISK_THRESHOLD = 0.6;
 
-    // Add these constants at the top with UNSAFE_RISK_THRESHOLD
+    /** Minimum angle change in degrees to classify a turn as anything other than straight. */
     private static final double GENTLE_TURN  = 30.0;
+    /** Angle change in degrees at or above which a turn is classified as sharp. */
     private static final double SHARP_TURN   = 135.0;
+    /** Angle change in degrees at or above which a turn is classified as a hairpin. */
     private static final double HAIRPIN_TURN = 170.0;
 
     //    private List<Road> myPlannedRoute;
+    /** Roads in the most recently analyzed route. */
     private List<Road> myPlannedRoads;
+    /** Intersections in the most recently analyzed route, two per road (start and end). */
     private List<Intersection> myPlannedIntersections;
-    private MapGraph myGraph;
-    private List<String> myHazards;
+    /** Hazard messages found during the last analyzeRoute call. */
+    private final List<String> myHazards;
+    /** Reference to the RoutePlanner, used to request alternative routes. */
     private RoutePlanner myRoutePlanner;
 
-    public SafetyChecker(MapGraph theGraph) {
-        myGraph = theGraph;
+    /**
+     * Constructs a SafetyChecker with empty road, intersection, and hazard lists.
+     */
+    public SafetyChecker() {
         myPlannedRoads = new ArrayList<>();
         myPlannedIntersections = new ArrayList<>();
         myHazards = new ArrayList<>();
     }
 
-    // Call this every time a new route is calculated
+    /**
+     * Analyzes the given route for safety hazards and updates the hazard list.
+     * Checks for blocked roads, blocked intersections, sharp or hairpin turns,
+     * and dangerous weather and traffic combinations.
+     * Fires a "hazardsUpdated" property change event with the old and new hazard lists.
+     *
+     * @param theRoads - the ordered list of roads in the route
+     * @param theIntersections - the list of intersections in the route (start and end per road)
+     */
     public void analyzeRoute(final List<Road> theRoads, final List<Intersection> theIntersections) {
 
         List<String> oldHazards = new ArrayList<>(myHazards);
@@ -60,7 +88,11 @@ public class SafetyChecker extends AbstractModel {
         myChanges.firePropertyChange("hazardsUpdates", oldHazards, new ArrayList<>(myHazards));
     }
 
-    // Adds up the combined risk factor across all roads in the route
+    /**
+     * Returns the sum of combined risk factors across all roads in the current route.
+     *
+     * @return the total combined risk factor
+     */
     public double getTotalRiskFactor() {
         double totalRiskFactor = 0.0;
         for (Road road : myPlannedRoads) {
@@ -69,7 +101,12 @@ public class SafetyChecker extends AbstractModel {
         return totalRiskFactor;
     }
 
-    // Average risk per road — used to decide if route is unsafe overall
+    /**
+     * Returns the average combined risk factor per road in the current route.
+     * Returns 0.0 if the route has no roads.
+     *
+     * @return the average risk factor
+     */
     public double getAverageRiskFactor() {
         if (myPlannedRoads.isEmpty()) {
             return 0.0;
@@ -77,10 +114,20 @@ public class SafetyChecker extends AbstractModel {
         return getTotalRiskFactor() / myPlannedRoads.size();
     }
 
+    /**
+     * Returns true if the current route has no detected hazards.
+     *
+     * @return true if the route is safe, false if any hazards were found
+     */
     public boolean isRouteSafe() {
         return myHazards.isEmpty();
     }
 
+    /**
+     * Returns true if any road in the current route is blocked.
+     *
+     * @return true if a blocked road exists on the route
+     */
     public boolean hasBlockedRoads() {
 
         for (Road road : myPlannedRoads) {
@@ -91,6 +138,11 @@ public class SafetyChecker extends AbstractModel {
         return false;
     }
 
+    /**
+     * Returns true if any intersection in the current route is blocked.
+     *
+     * @return true if a blocked intersection exists on the route
+     */
     public boolean hasBlockedIntersections() {
         for (Intersection intersection : myPlannedIntersections) {
             if (intersection.isBlocked()) {
@@ -100,25 +152,53 @@ public class SafetyChecker extends AbstractModel {
         return false;
     }
 
+    /**
+     * Returns true if the average risk factor of the route exceeds the unsafe threshold.
+     *
+     * @return true if average risk is above an UNSAFE_RISK_THRESHOLD (0.6)
+     */
     private boolean hasHighRisk() {
         return getAverageRiskFactor() > UNSAFE_RISK_THRESHOLD;
     }
 
-    // Returns all hazards found during the last analyzeRoute() call.
-    // The GUI safety log panel should display these.
+    /**
+     * Returns a copy of the hazard messages found during the last analyzeRoute call.
+     *
+     * @return a new list of hazard description strings
+     */
     public List<String> getHazards() {
         return new ArrayList<>(myHazards);
     }
 
+    /**
+     * Returns an unmodifiable view of the planned roads in the current route.
+     *
+     * @return an unmodifiable list of roads
+     */
     public List<Road> getPlannedRoads() {
         return Collections.unmodifiableList(myPlannedRoads);
     }
 
-    public void setRoutePlanner(RoutePlanner theRoutePlanner) {
+    /**
+     * Sets the RoutePlanner reference so this checker can request alternative
+     * routes.
+     *
+     * @param theRoutePlanner - the RoutePlanner to use for alternative route searches
+     */
+    public void setRoutePlanner(final RoutePlanner theRoutePlanner) {
         myRoutePlanner = theRoutePlanner;
     }
 
-    // Called by RoutePlanner when the primary route is unsafe
+    /**
+     * Suggests an alternative route by temporarily blocking high-risk roads and
+     * roads involved in sharp or hairpin turns, then re-running A* from the same
+     * start and end intersections. All temporarily blocked roads are unblocked
+     * after the search regardless of outcome.
+     * Returns an empty list if no roads were blocked or no alternative exists.
+     *
+     * @return an ordered list of roads forming the alternative route,
+     *         or an empty list if no alternative could be found
+     */
     public List<Road> suggestAlternative() {
 
         if (myPlannedRoads.isEmpty() || myRoutePlanner == null) {
@@ -182,9 +262,13 @@ public class SafetyChecker extends AbstractModel {
         return newPath;
     }
 
-    // Returns true if the route contains any sharp or hairpin turns.
-    // Looks at every three consecutive intersections A → B → C
-    // and calculates how much the direction changes at B.
+    /**
+     * Returns true if the route contains any sharp or hairpin turns by examining
+     * every three consecutive intersections A → B → C and measuring the angle
+     * change at B.
+     *
+     * @return true if at least one sharp or hairpin turn exists on the route
+     */
     public boolean hasSharpTurns() {
         if (myPlannedIntersections.size() < 3) return false;
 
@@ -201,8 +285,13 @@ public class SafetyChecker extends AbstractModel {
         return false;
     }
 
-    // Returns a list of all turns classified — useful for the GUI
-    // to highlight specific dangerous intersections
+
+    /**
+     * Returns a list of turn classifications for every three consecutive intersections
+     * on the route.
+     *
+     * @return a list of TurnSharpness values, one per consecutive triple
+     */
     public List<TurnSharpness> getAllTurns() {
         List<TurnSharpness> turns = new ArrayList<>();
         if (myPlannedIntersections.size() < 3) return turns;
@@ -217,10 +306,18 @@ public class SafetyChecker extends AbstractModel {
         return turns;
     }
 
-    // Classifies the turn at pointB coming from pointA heading to pointC
+    /**
+     * Classifies the sharpness of the turn at thePointB when travelling from
+     * thePointA to thePointC, based on the change in compass bearing.
+     *
+     * @param thePointA - the intersection before the turn
+     * @param thePointB - the intersection at the turn vertex
+     * @param thePointC - the intersection after the turn
+     * @return the TurnSharpness classification for this turn
+     */
     public TurnSharpness classifyTurn(final Intersection thePointA,
-                                       final Intersection thePointB,
-                                       final Intersection thePointC) {
+                                      final Intersection thePointB,
+                                      final Intersection thePointC) {
         double angleAB = calculateAngle(
                 thePointA.getX(), thePointA.getY(),
                 thePointB.getX(), thePointB.getY()
@@ -270,8 +367,14 @@ public class SafetyChecker extends AbstractModel {
         return (angle + 360) % 360;
     }
 
-    // Specifically flags dangerous weather + traffic combination
-    // not just high risk in general
+
+    /**
+     * Returns true if any road on the route has both bad weather (risk ≥ 0.5)
+     * and heavy traffic (density ≥ 0.5) simultaneously, which is considered
+     * a particularly dangerous combination.
+     *
+     * @return true if a dangerous weather and traffic combination exists
+     */
     private boolean hasHighRiskCombination() {
         for (Road road : myPlannedRoads) {
             boolean badWeather = road.getCondition().getRiskFactor() >= 0.5;

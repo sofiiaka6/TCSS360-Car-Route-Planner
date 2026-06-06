@@ -17,12 +17,12 @@ public interface PropertyChangeEnabled {
      *
      * @param listener the listener to add
      */
-    void addPropertyChangeListener(PropertyChangeListener listener);
+    void addPropertyChangeListener(final PropertyChangeListener listener);
 
     /**
      * Removes a previously registered property-change listener.
      *
      * @param listener the listener to remove
      */
-    void removePropertyChangeListener(PropertyChangeListener listener);
+    void removePropertyChangeListener(final PropertyChangeListener listener);
 }

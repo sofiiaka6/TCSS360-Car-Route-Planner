@@ -38,7 +38,7 @@ class SafetyCheckerTest {
         myMapGraph.addRoad(myRoadA);
         myMapGraph.addRoad(myRoadB);
 
-        mySafetyChecker = new SafetyChecker(myMapGraph);
+        mySafetyChecker = new SafetyChecker();
     }
 
     @Test

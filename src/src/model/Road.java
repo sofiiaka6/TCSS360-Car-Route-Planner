@@ -12,13 +12,13 @@ package model;
 public class Road {
 
     /** Start coordinate of the road. */
-    private Intersection myStart;
+    private final Intersection myStart;
     /** End coordinate of the road. */
-    private Intersection myEnd;
+    private final Intersection myEnd;
     /** The length of this road in miles. */
-    private double myDistanceInMiles;
+    private final double myDistanceInMiles;
     /** The posted speed limit of this road in miles per hour. */
-    private int mySpeedLimit;
+    private final int mySpeedLimit;
     /** The current weather condition applied to this road. */
     private Environment myCondition;
     /** Whether this road is currently blocked and impassable. */
@@ -35,15 +35,15 @@ public class Road {
      * @param theDistanceInMiles - the length of this road segment in miles
      * @param theSpeedLimit - the posted speed limit in miles per hour
      */
-    public Road(Intersection theStart, Intersection theEnd,
-                double theDistanceInMiles, int theSpeedLimit) {
+    public Road(final Intersection theStart, final Intersection theEnd,
+                final double theDistanceInMiles, final int theSpeedLimit) {
         myStart = theStart;
         myEnd = theEnd;
         myDistanceInMiles = theDistanceInMiles;
         mySpeedLimit = theSpeedLimit;
         myCondition = Environment.CLEAR; // no/clear weather by default
         myIsBlocked = false;
-        myTrafficDensity  = 0.0;
+        myTrafficDensity = 0.0;
     }
 
     /**
@@ -72,7 +72,7 @@ public class Road {
      * @return the other endpoint of this road, or null if thePrevIntersection
      *         does not match either endpoint
      */
-    public Intersection getOtherEnd(Intersection thePrevIntersection) {
+    public Intersection getOtherEnd(final Intersection thePrevIntersection) {
         if (thePrevIntersection.equals(myStart)) {
             return myEnd;
         } else if (thePrevIntersection.equals(myEnd)) {
@@ -113,7 +113,7 @@ public class Road {
      *
      * @param theCondition - the new Environment condition to apply
      */
-    public void setCondition(Environment theCondition) {
+    public void setCondition(final Environment theCondition) {
         myCondition = theCondition;
     }
 
@@ -131,7 +131,7 @@ public class Road {
      *
      * @param theBlocked - true to block this road, false to unblock it
      */
-    public void setBlocked(boolean theBlocked) {
+    public void setBlocked(final boolean theBlocked) {
         myIsBlocked = theBlocked;
     }
 
@@ -149,7 +149,7 @@ public class Road {
      *
      * @param theDensity - the desired traffic density from 0.0 (none) to 1.0 (gridlock)
      */
-    public void setTrafficDensity(double theDensity) {
+    public void setTrafficDensity(final double theDensity) {
         myTrafficDensity = Math.max(0.0, Math.min(1.0, theDensity));
     }
 

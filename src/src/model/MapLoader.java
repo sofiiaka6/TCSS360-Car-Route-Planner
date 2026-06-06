@@ -31,7 +31,7 @@ public class MapLoader {
      * @throws FileNotFoundException if the resource cannot be found on the classpath
      * @throws Exception if the SAX parser encounters a malformed XML document
      */
-    public static void loadFromFile(MapGraph theGraph, String theFilename) throws Exception {
+    public static void loadFromFile(final MapGraph theGraph, final String theFilename) throws Exception {
         InputStream fileStream = MapLoader.class
                 .getClassLoader()
                 .getResourceAsStream(theFilename);
@@ -77,19 +77,19 @@ public class MapLoader {
     private static class OsmHandler extends DefaultHandler {
 
         // Lean node storage: only id → lat/lon/label (no full objects yet)
-        final Map<String, double[]>   myRawNodes   = new HashMap<>(1 << 20); // id → [lat, lon]
-        final Map<String, String>     myNodeNames  = new HashMap<>();         // id → name tag
-        final Map<String, Intersection> myNodeMap  = new HashMap<>();
-        final Set<String>             myRoadNodeIds = new HashSet<>();
-        final List<Road>              myRoads       = new ArrayList<>();
+        final Map<String, double[]> myRawNodes = new HashMap<>(1 << 20); // id → [lat, lon]
+        final Map<String, String> myNodeNames = new HashMap<>();         // id → name tag
+        final Map<String, Intersection> myNodeMap = new HashMap<>();
+        final Set<String> myRoadNodeIds = new HashSet<>();
+        final List<Road> myRoads = new ArrayList<>();
 
         // State while parsing the current element
-        private String  myCurNodeId;
-        private double  myCurLat, myCurLon;
+        private String myCurNodeId;
+        private double myCurLat, myCurLon;
         private boolean myInNode, myInWay, myIsRoad;
         private boolean myIsOneWay;
-        private int     mySpeedLimit;
-        private String  myRoadType;
+        private int mySpeedLimit;
+        private String myRoadType;
         private final List<String> myCurWayNodes = new ArrayList<>();
 
 
@@ -105,26 +105,26 @@ public class MapLoader {
          * @param attrs - the attributes attached to the opening element
          */
         @Override
-        public void startElement(String uri, String localName,
-                                 String qName, Attributes attrs) {
+        public void startElement(final String uri, final String localName,
+                                 final String qName, final Attributes attrs) {
             switch (qName) {
 
                 case "node":
-                    myInNode    = true;
+                    myInNode = true;
                     myCurNodeId = attrs.getValue("id");
-                    myCurLat    = Double.parseDouble(attrs.getValue("lat"));
-                    myCurLon    = Double.parseDouble(attrs.getValue("lon"));
+                    myCurLat = Double.parseDouble(attrs.getValue("lat"));
+                    myCurLon = Double.parseDouble(attrs.getValue("lon"));
                     // Store raw coords cheaply — skip building Intersection objects for
                     // nodes that will never appear in a road way
                     myRawNodes.put(myCurNodeId, new double[]{myCurLat, myCurLon});
                     break;
 
                 case "way":
-                    myInWay      = true;
-                    myIsRoad     = false;
-                    myIsOneWay   = false;
+                    myInWay = true;
+                    myIsRoad = false;
+                    myIsOneWay = false;
                     mySpeedLimit = -1;   // -1 = not yet known
-                    myRoadType   = null;
+                    myRoadType = null;
                     myCurWayNodes.clear();
                     break;
 
@@ -146,7 +146,7 @@ public class MapLoader {
                         switch (k) {
                             case "highway":
                                 myRoadType = v;
-                                myIsRoad   = true;
+                                myIsRoad = true;
                                 break;
                             case "oneway":
                                 myIsOneWay = "yes".equals(v);
@@ -175,7 +175,7 @@ public class MapLoader {
          * @param qName - the qualified element name (e.g. "node", "way")
          */
         @Override
-        public void endElement(String uri, String localName, String qName) {
+        public void endElement(final String uri, final String localName, final String qName) {
             switch (qName) {
                 case "node":
                     myInNode = false;
@@ -191,10 +191,10 @@ public class MapLoader {
 
                     for (int i = 0; i < myCurWayNodes.size() - 1; i++) {
                         String startId = myCurWayNodes.get(i);
-                        String endId   = myCurWayNodes.get(i + 1);
+                        String endId = myCurWayNodes.get(i + 1);
 
                         double[] startCoords = myRawNodes.get(startId);
-                        double[] endCoords   = myRawNodes.get(endId);
+                        double[] endCoords = myRawNodes.get(endId);
                         if (startCoords == null || endCoords == null) continue;
 
                         // Build Intersection objects lazily — only when first needed
@@ -233,15 +233,21 @@ public class MapLoader {
      * @param theRoadType - the OSM highway classification string (e.g. "residential")
      * @return the default speed limit in mph for that road type, or 30 if unknown
      */
-    private static int getDefaultSpeed(String theRoadType) {
+    private static int getDefaultSpeed(final String theRoadType) {
         if (theRoadType == null) return 30;
         switch (theRoadType) {
-            case "trunk":       return 65;
-            case "primary":     return 45;
-            case "secondary":   return 35;
-            case "residential": return 25;
-            case "service":     return 15;
-            default:            return 30;
+            case "trunk":
+                return 65;
+            case "primary":
+                return 45;
+            case "secondary":
+                return 35;
+            case "residential":
+                return 25;
+            case "service":
+                return 15;
+            default:
+                return 30;
         }
     }
 
@@ -254,10 +260,10 @@ public class MapLoader {
      * @param lon2 - the longitude of the second point in decimal degrees
      * @return the distance between the two points in miles
      */
-    private static double calculateDistanceMiles(double lat1, double lon1,
-                                                 double lat2, double lon2) {
-        final int    EARTH_RADIUS_KM = 6371;
-        final double KM_TO_MILES     = 0.621371;
+    private static double calculateDistanceMiles(final double lat1, final double lon1,
+                                                 final double lat2, final double lon2) {
+        final int EARTH_RADIUS_KM = 6371;
+        final double KM_TO_MILES = 0.621371;
 
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);

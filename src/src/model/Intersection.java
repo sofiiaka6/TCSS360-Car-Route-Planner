@@ -13,13 +13,13 @@ package model;
 public class Intersection {
 
     /** Unique OSM node identifier for this intersection. */
-    private String myId;
+    private final String myId;
     /** Latitude coordinate of this intersection. */
-    private double myLatitude;
+    private final double myLatitude;
     /** Longitude coordinate of this intersection. */
-    private double myLongitude;
+    private final double myLongitude;
     /** Human-readable display label, or the node ID if no name tag is present. */
-    private String myLabel;
+    private final String myLabel;
     /** Whether this intersection is currently blocked and should be avoided by routing. */
     private boolean myIsBlocked;
 
@@ -32,8 +32,8 @@ public class Intersection {
      * @param theLongitude - the longitude of this intersection
      * @param theLabel - the display name, or the node ID if no name is available
      */
-    public Intersection(String theId, double theLatitude,
-                        double theLongitude, String theLabel) {
+    public Intersection(final String theId, final double theLatitude,
+                        final double theLongitude, final String theLabel) {
         myId = theId;
         myLatitude = theLatitude;
         myLongitude = theLongitude;
@@ -91,7 +91,7 @@ public class Intersection {
      *
      * @param theBlocked - true to block this intersection, false to unblock it
      */
-    public void setBlocked(boolean theBlocked) {
+    public void setBlocked(final boolean theBlocked) {
         myIsBlocked = theBlocked;
     }
 
@@ -123,7 +123,7 @@ public class Intersection {
      * @return true if theOther is an Intersection with the same ID
      */
     @Override
-    public boolean equals(Object theOther) {
+    public boolean equals(final Object theOther) {
         if (this == theOther) {
             return true;
         }

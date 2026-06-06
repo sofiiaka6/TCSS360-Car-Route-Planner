@@ -4,35 +4,56 @@ import org.jxmapviewer.viewer.GeoPosition;
 
 import java.util.*;
 
-import model.AbstractModel;
-import org.jxmapviewer.viewer.GeoPosition;
-import model.SafetyChecker;
-import model.MapGraph;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.PriorityQueue;
-import java.beans.PropertyChangeSupport;
 
-// CONNECT TO ROUTEPAINTER
-//USES ALGORITHM
+/**
+ * Plans optimal routes between two geographic points using the A* pathfinding algorithm.
+ * Snaps user-clicked map coordinates to the nearest graph intersections, runs A* over
+ * the road network, checks the resulting route for safety hazards, and falls back to
+ * an alternative route when the primary route is deemed unsafe.
+ * Fires property change events so the view layer can repaint the route and update
+ * the safety log whenever a new route is calculated.
+ *
+ * @author Abby Hinds, Chene Van der Walt, and Sofiia Kabaldina
+ * @version Spring 2026
+ */
 public class RoutePlanner extends AbstractModel {
+    /** The user-selected start coordinate, or null if not yet set. */
     private GeoPosition myStartPoint;
+    /** The user-selected end coordinate, or null if not yet set. */
     private GeoPosition myEndPoint;
-    private MapGraph myMapGraph;
-    private SafetyChecker mySafetyChecker;
+    /** The graph used for pathfinding. */
+    private final MapGraph myMapGraph;
+    /** Safety checker that analyzes routes and suggests alternatives. */
+    private final SafetyChecker mySafetyChecker;
+    /** The most recently calculated route as an ordered list of geographic positions. */
     private List<GeoPosition> myCalculatedRoute = new ArrayList<>();
 
-    public RoutePlanner(model.MapGraph theGraph) {
+    /**
+     * Constructs a RoutePlanner for the given map graph.
+     * Initializes the SafetyChecker and registers this planner with it so
+     * the checker can request alternative routes when needed.
+     *
+     * @param theGraph the road network graph to route over
+     */
+    public RoutePlanner(final MapGraph theGraph) {
         myMapGraph = theGraph;
-        mySafetyChecker = new SafetyChecker(theGraph);
+        mySafetyChecker = new SafetyChecker();
         mySafetyChecker.setRoutePlanner(this);
     }
 
-
+    /**
+     * Adds a geographic point as either the start or end of the route.
+     * The first call sets the start point, the second sets the end point,
+     * and any subsequent call resets the start and clears the end,
+     * allowing the user to begin selecting a new route.
+     * Fires a "routeUpdated" property change event after each call.
+     *
+     * @param thePoint - the clicked geographic position to add
+     */
     public void addPoint(final GeoPosition thePoint) {
-        GeoPosition oldStartPoint = myStartPoint;
-        GeoPosition oldEndPoint = myEndPoint;
 
         if (myStartPoint == null) {
             myStartPoint = thePoint;
@@ -45,24 +66,51 @@ public class RoutePlanner extends AbstractModel {
         myChanges.firePropertyChange("routeUpdated", false, true);
     }
 
+    /**
+     * Returns the current start point, or null if not yet set.
+     *
+     * @return the start point, or null
+     */
     public GeoPosition getMyStartPoint() {
         return myStartPoint;
     }
 
+    /**
+     * Returns the current end point, or null if not yet set.
+     *
+     * @return the end point, or null
+     */
     public GeoPosition getMyEndPoint() {
         return myEndPoint;
     }
 
+    /**
+     * Clears both the start and end points and fires a "routeUpdated" event
+     * so the view resets its waypoint markers.
+     */
     public void clearPoints() {
         myStartPoint = null;
         myEndPoint = null;
         myChanges.firePropertyChange("routeUpdated", true, false);
     }
 
+    /**
+     * Returns true if both a start and end point have been selected.
+     *
+     * @return true if a route can be calculated, false otherwise
+     */
     public boolean routeSelected() {
         return myStartPoint != null && myEndPoint != null;
     }
 
+    /**
+     * Calculates the best route between the current start and end points.
+     * Snaps both points to the nearest graph intersections, runs A*,
+     * checks safety, and uses an alternative route if the primary is unsafe.
+     * Converts the final road list to a GeoPosition list for the painter and
+     * fires a "routeCalculated" property change event when done.
+     * Does nothing if both points are not set.
+     */
     public void calculateRoute() {
         if (!routeSelected()) {
             return;
@@ -96,14 +144,6 @@ public class RoutePlanner extends AbstractModel {
             return;
         }
 
-        // Check safety and use alternative if unsafe
-//        if (!mySafetyChecker.isRouteSafe()) {
-//            System.out.println("Route is unsafe, looking for alternative...");
-//            List<Road> alternative = mySafetyChecker.suggestAlternative();
-//            if (alternative != null && !alternative.isEmpty()) {
-//                path = alternative;
-//            }
-//        }
         // If route is unsafe, try to find a safer alternative
         if (!mySafetyChecker.isRouteSafe()) {
             System.out.println("Route is unsafe, looking for alternative...");
@@ -128,18 +168,22 @@ public class RoutePlanner extends AbstractModel {
         myChanges.firePropertyChange("routeCalculated", null, true);
     }
 
-    //algorithm will consider:
-    //-risk factor (Environment and TurnSharpness)
-    //-number of blocked roads
-    //-distance
-    //-time
-
-    //algorithm A*
-    //f = g + h
-    //g = travel time from start
-    //h = estimated time to end (straight line estimation)
-
-
+    /**
+     * Runs the A* algorithm to find the fastest route from theStart to theEnd
+     * through the road network. Uses actual travel time as the g-score and
+     * Haversine-based estimated time as the h-score heuristic.
+     * Blocked roads are skipped. Calls SafetyChecker, analyzeRoute() on
+     * the result before returning so hazards are always up to date.
+     * <p>
+     * f = g + h, where:
+     * g = cumulative travel time from start in hours
+     * h = straight-line estimated travel time to end in hours
+     *
+     * @param theStart - the starting intersection
+     * @param theEnd - the destination intersection
+     * @return an ordered list of roads forming the fastest route,
+     *         or an empty list if no path exists
+     */
     public List<Road> findRoute(final Intersection theStart, final Intersection theEnd) {
 
         /* setup */
@@ -216,7 +260,14 @@ public class RoutePlanner extends AbstractModel {
         return Collections.emptyList();
     }
 
-    //this will calculate from start to end the linear distance
+    /**
+     * Estimates the travel time in hours between two intersections using the
+     * Haversine great-circle distance formula divided by a nominal 60 mph.
+     *
+     * @param theStart - the starting intersection
+     * @param theEnd - the destination intersection
+     * @return the estimated travel time in hours
+     */
     private double estimatedTime(final Intersection theStart, final Intersection theEnd) {
 
         //looked up haversine formula for calculating this
@@ -234,7 +285,15 @@ public class RoutePlanner extends AbstractModel {
         return miles / 60.0;
     }
 
-    //method for walking back and making the path
+    /**
+     * Reconstructs the road path from start to end by walking backwards
+     * through the cameFrom map built during A*.
+     *
+     * @param cameFrom - maps each intersection to the intersection it was reached from
+     * @param roadTaken - maps each intersection to the road used to reach it
+     * @param theEnd - the destination intersection to walk back from
+     * @return an ordered list of roads from start to end
+     */
     private List<Road> walkBack(final HashMap<Intersection, Intersection> cameFrom,
                                 final HashMap<Intersection, Road> roadTaken, final Intersection theEnd) {
 
@@ -253,19 +312,35 @@ public class RoutePlanner extends AbstractModel {
         return path;
     }
 
-    //for algorithm
-    //intersection and f score for each
+    /**
+     * Internal node used by the A* priority queue.
+     * Holds an intersection and its f-score (g + h).
+     */
     private static class Node {
         Intersection intersection;
         //total
         double f;
 
+        /**
+         * Constructs a Node with the given intersection and f-score.
+         *
+         * @param theIntersection - the intersection at this node
+         * @param theF - the f-score (cumulative g + heuristic h)
+         */
         Node(Intersection theIntersection, double theF) {
             intersection = theIntersection;
             f = theF;
         }
     }
 
+    /**
+     * Converts an ordered list of roads into an ordered list of GeoPositions
+     * suitable for the route painter. Follows the road chain correctly in either
+     * direction since roads in the path may be stored with start/end in either order.
+     *
+     * @param thePath - the ordered list of roads forming the route
+     * @return the ordered list of geographic positions along the route
+     */
     private List<GeoPosition> convertPathToGeoPositions(final List<Road> thePath) {
         List<GeoPosition> positions = new ArrayList<>();
 
@@ -274,11 +349,6 @@ public class RoutePlanner extends AbstractModel {
         }
 
         positions.add(myStartPoint);
-
-        // Read the start intersection directly from the first road
-        // instead of re-snapping from the click position.
-        // Re-snapping causes null from getOtherEnd() when the snapped node
-        // doesn't match either end of the first road.
         Intersection current = thePath.get(0).getStart();
 
         for (Road road : thePath) {
@@ -301,10 +371,21 @@ public class RoutePlanner extends AbstractModel {
         return positions;
     }
 
+    /**
+     * Returns the most recently calculated route as an ordered list of GeoPositions.
+     *
+     * @return the calculated route, or an empty list if no route has been calculated
+     */
     public List<GeoPosition> getCalculatedRoute() {
         return myCalculatedRoute;
     }
 
+    /**
+     * Returns the SafetyChecker associated with this planner.
+     * Used by the controller to read hazards and display them in the safety log.
+     *
+     * @return the SafetyChecker instance
+     */
     public SafetyChecker getSafetyChecker() {
         return mySafetyChecker;
     }

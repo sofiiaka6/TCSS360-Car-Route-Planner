@@ -28,7 +28,7 @@ public enum TurnSharpness {
      *
      * @param myRiskFactor - the risk value assigned to this turn sharpness level
      */
-    TurnSharpness(double myRiskFactor) {
+    TurnSharpness(final double myRiskFactor) {
         this.myRiskFactor = myRiskFactor;
     }
 
