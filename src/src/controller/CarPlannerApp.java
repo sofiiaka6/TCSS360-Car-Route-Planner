@@ -13,6 +13,7 @@ import java.sql.SQLException;
  *
  *  @author Chene van der Walt, Sofiia Kabaldina
  *  @version Spring 2026
+ *
  */
 public class CarPlannerApp {
 
