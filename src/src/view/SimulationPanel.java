@@ -150,7 +150,7 @@ public class SimulationPanel extends JDialog {
         };
 
         myWeatherComboBox.addActionListener(updatePreview);
-        myTrafficSlider.addChangeListener(e -> updatePreview.actionPerformed(null));
+        myTrafficSlider.addChangeListener(theEvent -> updatePreview.actionPerformed(null));
 
         // ── Buttons ───────────────────────────────────────────────────────────
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
@@ -191,7 +191,7 @@ public class SimulationPanel extends JDialog {
         setLocationRelativeTo(theParent);
 
         // Close button just hides the dialog, doesn't destroy it
-        myCloseButton.addActionListener(e -> setVisible(false));
+        myCloseButton.addActionListener(theEvent -> setVisible(false));
     }
 
     /**
@@ -215,7 +215,7 @@ public class SimulationPanel extends JDialog {
 
         myObstacleLabel = new JLabel("Roads blocked: 0%", SwingConstants.CENTER);
 
-        myObstacleSlider.addChangeListener(e -> {
+        myObstacleSlider.addChangeListener(theEvent -> {
             myObstacleLabel.setText("Roads blocked: " + myObstacleSlider.getValue() + "%");
         });
 
@@ -228,7 +228,7 @@ public class SimulationPanel extends JDialog {
 
     /**
      * Returns the proportion of roads that should be randomly blocked as obstacles.
-     * Converts the obstacle slider value (0–100) to the range [0.0, 1.0].
+     * Converts the obstacle slider value (0–10000) to the range [0.0, 1.0].
      *
      * @return the obstacle density as a double
      */

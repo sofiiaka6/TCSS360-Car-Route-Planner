@@ -17,45 +17,67 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
+/**
+ * Displays and manages the interactive map for the route planner.
+ * Handles map tiles, zooming, panning, waypoint display, route painting,
+ * obstacle painting, and map click events.
+ *
+ * @author Chene Van der Walt
+ * @version Spring 2026
+ */
 public class MapPanel extends JPanel {
 
-    private JXMapViewer myMapViewer;
+    /** The map viewer component used to display the OpenStreetMap tiles. */
+    private final JXMapViewer myMapViewer;
+
+    /** Painter used to draw the calculated route on the map. */
     private RoutePainter myRoutePainter;
+
+    /** Painter used to draw obstacles on the map. */
     private ObstaclePainter myObstaclePainter;
+
+    /** Painter used to draw route information on the map. */
     private RouteInfoPainter myRouteInfoPainter;
 
-    //takes an input and does something but returns nothing
+    /** Listener that receives geographic positions when the map is clicked. */
     private Consumer<GeoPosition> myMapClickListener;
-    private WaypointPainter<DefaultWaypoint> myWaypointPainter = new WaypointPainter<>();
-    private Set<DefaultWaypoint> myWaypoints = new HashSet<>();
 
+    /** Painter used to draw start and end waypoint markers. */
+    private final WaypointPainter<DefaultWaypoint> myWaypointPainter = new WaypointPainter<>();
 
+    /** Set of waypoint markers currently displayed on the map. */
+    private final Set<DefaultWaypoint> myWaypoints = new HashSet<>();
+
+    /** The selected starting geographic position. */
     private GeoPosition myStartPoint;
+
+    /** The selected ending geographic position. */
     private GeoPosition myEndPoint;
 
+    /**
+     * Constructs the map panel, initializes OpenStreetMap tiles,
+     * sets the default map location, and enables map panning,
+     * zooming, and click handling.
+     */
     public MapPanel() {
 
         setLayout(new BorderLayout());
         myMapViewer = new JXMapViewer();
 
-
-        // OpenStreetMap tiles
-        TileFactoryInfo info = new OSMTileFactoryInfo("OpenStreetMap",
+        TileFactoryInfo tileFactoryInfoinfo = new OSMTileFactoryInfo("OpenStreetMap",
                 "https://tile.openstreetmap.org");
 
-        DefaultTileFactory tileFactory = new DefaultTileFactory(info);
+        DefaultTileFactory tileFactory = new DefaultTileFactory(tileFactoryInfoinfo);
         myMapViewer.setTileFactory(tileFactory);
-        //copy coordinates from openstreetmap City:Tacoma
 
-        GeoPosition tacoma = new GeoPosition(47.24947, -122.45750);
+
+        GeoPosition tacomaPosition = new GeoPosition(47.24947, -122.45750);
 
 
         setLayout(new BorderLayout());
         add(myMapViewer, BorderLayout.CENTER);
 
-        //can adjust the map's zoom based on how big of an area we want to cover
-
-        myMapViewer.setAddressLocation(tacoma);
+        myMapViewer.setAddressLocation(tacomaPosition);
         myMapViewer.setZoom(5);
         myMapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(myMapViewer));
 
@@ -68,13 +90,13 @@ public class MapPanel extends JPanel {
         myMapViewer.addMouseListener(new MouseAdapter() {
 
             @Override
-            public void mouseClicked(MouseEvent e) {
+            public void mouseClicked(MouseEvent theEvent) {
 
-                if (SwingUtilities.isLeftMouseButton(e)
-                        && e.getClickCount() == 1) {
+                if (SwingUtilities.isLeftMouseButton(theEvent)
+                        && theEvent.getClickCount() == 1) {
 
                     GeoPosition clickedPosition =
-                            myMapViewer.convertPointToGeoPosition(e.getPoint());
+                            myMapViewer.convertPointToGeoPosition(theEvent.getPoint());
 
                     System.out.println("Latitude: "
                             + clickedPosition.getLatitude());
@@ -90,6 +112,12 @@ public class MapPanel extends JPanel {
         });
     }
 
+    /**
+     * Sets the start and end waypoints displayed on the map.
+     *
+     * @param theStart the starting geographic position
+     * @param theEnd the ending geographic position
+     */
     public void setWaypoints(final GeoPosition theStart, final  GeoPosition theEnd) {
         myStartPoint = theStart;
         myEndPoint = theEnd;
@@ -109,6 +137,10 @@ public class MapPanel extends JPanel {
 
     }
 
+    /**
+     * Clears all map overlays, including route, route information,
+     * start point, end point, and waypoints.
+     */
     public void clearAll() {
         myRoutePainter = null;
         myRouteInfoPainter = null;
@@ -122,92 +154,111 @@ public class MapPanel extends JPanel {
 
     }
 
-    // Sets the route line painter and redraws
+    /**
+     * Sets the painter used to draw the calculated route.
+     *
+     * @param theRoutePainter the route painter to display
+     */
     public void setRoutePainter(final RoutePainter theRoutePainter) {
         myRoutePainter = theRoutePainter;
         updatePainters();
     }
 
-    // Combines waypoint pins and route line into one painter
+    /**
+     * Combines all active map painters and refreshes the map display.
+     */
     public void updatePainters() {
-        CompoundPainter<JXMapViewer> compound = new CompoundPainter<>();
-        compound.addPainter(myWaypointPainter);
+        CompoundPainter<JXMapViewer> compoundPainter = new CompoundPainter<>();
+        compoundPainter.addPainter(myWaypointPainter);
         if (myRoutePainter != null) {
-            compound.addPainter(myRoutePainter);
+            compoundPainter.addPainter(myRoutePainter);
         }
         if (myObstaclePainter != null) {
-            compound.addPainter(myObstaclePainter);
+            compoundPainter.addPainter(myObstaclePainter);
         }
         if (myRouteInfoPainter != null) {
-            compound.addPainter(myRouteInfoPainter);
+            compoundPainter.addPainter(myRouteInfoPainter);
         }
 
-        myMapViewer.setOverlayPainter(compound);
+        myMapViewer.setOverlayPainter(compoundPainter);
         myMapViewer.repaint();
     }
 
+    /**
+     * Sets the painter used to draw obstacles on the map.
+     *
+     * @param thePainter the obstacle painter to display
+     */
     public void setObstaclePainter(final ObstaclePainter thePainter) {
         myObstaclePainter = thePainter;
         updatePainters();
     }
 
+    /**
+     * Returns the map viewer component.
+     *
+     * @return the map viewer
+     */
     public JXMapViewer getMapViewer() {
         return myMapViewer;
     }
 
-    public void setMyMapClickListener ( final Consumer<GeoPosition> theListener){
+
+    /**
+     * Registers a listener to handle map click events.
+     *
+     * @param theListener the listener that receives clicked geographic positions
+     */
+    public void setMapClickListener ( final Consumer<GeoPosition> theListener){
         myMapClickListener = theListener;
     }
 
+    /**
+     * Sets the painter used to display route information on the map.
+     *
+     * @param thePainter the route information painter to display
+     */
     public void setRouteInfoPainter(final RouteInfoPainter thePainter) {
         myRouteInfoPainter = thePainter;
         updatePainters();
     }
 
+    /**
+     * Returns the starting geographic position.
+     *
+     * @return the start point of the route
+     */
+    public GeoPosition getStartPoint() {
+        return myStartPoint;
+    }
 
+    /**
+     * Sets the starting geographic position.
+     *
+     * @param theStartPoint the geographic position to use as the route start point
+     */
+    public void setStartPoint(GeoPosition theStartPoint) {
+        myStartPoint = theStartPoint;
+    }
 
-//        private GeoPosition viewportPixelToGeo(final Point thePoint) {
-//
-//        Rectangle viewport = new Rectangle(thePoint);
-//
-//        if (viewport == null) {
-//            return null;
-//        }
-//
-//            // Absolute pixel position in the full tile map
-//            int absX = viewport.x + thePoint.x;
-//            int absY = viewport.y + thePoint.y;
-//
-//            TileFactory tf = myMapViewer.getTileFactory();
-//            TileFactoryInfo tfi = tf.getInfo();
-//            int zoom = myMapViewer.getZoom();
-//            int zoomLevel = tfi.getMaximumZoomLevel() - zoom;
-//
-//            // Total map size in pixels at this zoom level
-//            int mapSize = tfi.getMapWidthInTilesAtZoom(zoomLevel) * tfi.getTileSize(zoomLevel);
-//
-//            // Web Mercator projection: pixel -> longitude
-//            double lon = (absX / (double) mapSize) * 360.0 - 180.0;
-//
-//            // Web Mercator projection: pixel -> latitude
-//            double n = Math.PI - (2.0 * Math.PI * absY) / mapSize;
-//            double lat = Math.toDegrees(Math.atan(Math.sinh(n)));
-//
-//            return new GeoPosition(lat, lon);
-//        }
+    /**
+     * Returns the ending geographic position.
+     *
+     * @return the end point of the route
+     */
+    public GeoPosition getEndPoint() {
+        return myEndPoint;
+    }
 
-//    }
+    /**
+     * Sets the ending geographic position.
+     *
+     * @param theEndPoint the geographic position to use as the route end point
+     */
 
+    public void setEndPoint(GeoPosition theEndPoint) {
+        myEndPoint = theEndPoint;
+    }
 
 }
 
-
-
-
-//removed dragging the mouse and moving to a different part of the map for simplicity
-//        MouseInputListener mouse =  new PanMouseInputListener(myMapViewer);
-//        myMapViewer.addMouseListener(mouse);
-//        //drag the mouse so we move around the map
-//        myMapViewer.addMouseMotionListener(mouse);
-//removes zooming in on the map
-//       myMapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(myMapViewer));
