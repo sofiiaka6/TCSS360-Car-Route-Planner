@@ -8,7 +8,7 @@ class MapLoaderTest {
     @Test
     void loadFromFile_validFile_loadsIntersections() throws Exception {
         MapGraph graph = new MapGraph();
-        MapLoader.loadFromFile(graph, "test_map.osm");
+        MapLoader.loadFromFile(graph, "resources/test_map.osm");
         assertFalse(graph.getIntersections().isEmpty(),
                 "Graph should have intersections after loading");
     }
@@ -16,7 +16,7 @@ class MapLoaderTest {
     @Test
     void loadFromFile_validFile_loadsRoads() throws Exception {
         MapGraph graph = new MapGraph();
-        MapLoader.loadFromFile(graph, "test_map.osm");
+        MapLoader.loadFromFile(graph, "resources/test_map.osm");
         assertFalse(graph.getRoads().isEmpty(),
                 "Graph should have roads after loading");
     }
@@ -31,7 +31,7 @@ class MapLoaderTest {
     @Test
     void loadFromFile_roadsBidirectional() throws Exception {
         MapGraph graph = new MapGraph();
-        MapLoader.loadFromFile(graph, "test_map.osm");
+        MapLoader.loadFromFile(graph, "resources/test_map.osm");
         // Two-way roads should create 2 Road objects per segment
         // so roads should be >= intersections - 1
         assertTrue(graph.getRoads().size() >= graph.getIntersections().size() - 1);
@@ -40,7 +40,7 @@ class MapLoaderTest {
     @Test
     void loadFromFile_allIntersectionsHaveNeighbors() throws Exception {
         MapGraph graph = new MapGraph();
-        MapLoader.loadFromFile(graph, "test_map.osm");
+        MapLoader.loadFromFile(graph, "resources/test_map.osm");
         for (Intersection i : graph.getIntersections()) {
             assertNotNull(graph.getNeighbors(i),
                     "Every intersection should have a neighbor list");

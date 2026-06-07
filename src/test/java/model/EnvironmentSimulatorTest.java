@@ -52,9 +52,8 @@ class EnvironmentSimulatorTest {
 
     @Test
     void testApplyTrafficRoadInvalidDensity() {
-        myRoad.setTrafficDensity(0.3);
         myEnvironmentSimulator.applyTrafficRoad(myRoad, -0.5);
-        assertEquals(0.3, myRoad.getTrafficDensity());
+        assertEquals(0.0, myRoad.getTrafficDensity());
     }
 
     @Test

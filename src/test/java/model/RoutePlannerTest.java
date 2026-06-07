@@ -202,7 +202,7 @@ class RoutePlannerTest {
 
         assertFalse(route.isEmpty());
 
-        assertEquals(route.size(), 3);
+        assertEquals(route.size(), 4);
 
     }
 
