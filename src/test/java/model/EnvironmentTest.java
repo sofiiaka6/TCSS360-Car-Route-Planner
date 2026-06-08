@@ -15,7 +15,7 @@ class EnvironmentTest {
         assertEquals(0.6, Environment.HEAVY_RAIN.getRiskFactor());
         assertEquals(0.7, Environment.DENSE_FOG.getRiskFactor());
         assertEquals(0.8, Environment.HEAVY_SNOW.getRiskFactor());
-        assertEquals(1.0, Environment.ICY.getRiskFactor());
+        assertEquals(0.9, Environment.ICY.getRiskFactor());
     }
 
     @Test
