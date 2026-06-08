@@ -3,7 +3,6 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
 
-// to avoid duplicate code since we don't have a "God" model class (multiple classes need propertychanges)
 /**
  * Base class for model objects that need to fire property-change events.
  * Provides a shared {@link PropertyChangeSupport} instance and default
