@@ -423,14 +423,12 @@ public class CarPlannerController implements PropertyChangeListener {
             totalTimeHours     += road.getTravelTimeHours();
         }
 
-        int totalMin = (int) Math.round(totalTimeHours * 60);
-
-        String timeText = totalMin + " min";
         String distanceText = String.format("%.2f mi", totalDistanceMiles);
+        String timeString = SafetyPanel.formatTravelTime(totalTimeHours);
 
         GeoPosition popupPosition = route.get(route.size() / 2);
 
-        myPlannerDashboard.setRouteInfoPainter(new RouteInfoPainter(popupPosition, timeText, distanceText));
+        myPlannerDashboard.setRouteInfoPainter(new RouteInfoPainter(popupPosition, timeString, distanceText));
 
         myPlannerDashboard.updateRouteInfo(
                 totalDistanceMiles,

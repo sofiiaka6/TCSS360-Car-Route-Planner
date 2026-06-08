@@ -171,21 +171,25 @@ public class SafetyPanel extends JPanel {
     public void updateRouteInfo(final double theDistanceMiles,
                                 final double theTravelTimeHours,
                                 final double theAvgRisk) {
+        myDistanceLabel.setText(String.format("Distance:      %.2f mi", theDistanceMiles));
+        myTravelTimeLabel.setText("Estimate time:     " + formatTravelTime(theTravelTimeHours));
+        myAvgRiskLabel.setText("Average risk:      " + String.format("%.2f", theAvgRisk));
+        myAvgRiskLabel.setForeground(riskColor(theAvgRisk));
+    }
 
+    /**
+     * Converts a travel time in hours to a formatted string.
+     *
+     * @param theTravelTimeHours the travel time in hours
+     * @return a formatted string like "1 hr 30 min" or "45 min"
+     */
+    public static String formatTravelTime(final double theTravelTimeHours) {
         int totalMinutes = (int) Math.round(theTravelTimeHours * 60);
         int hours = totalMinutes / 60;
         int minutes = totalMinutes % 60;
-
-        String timeString = (hours > 0)
+        return (hours > 0)
                 ? String.format("%d hr %d min", hours, minutes)
                 : String.format("%d min", minutes);
-
-        myDistanceLabel.setText(String.format("Distance:      %.2f mi", theDistanceMiles));
-        myTravelTimeLabel.setText("Estimate time:     " + timeString);
-
-        String riskString = String.format("%.2f", theAvgRisk);
-        myAvgRiskLabel.setText("Average risk:      " + riskString);
-        myAvgRiskLabel.setForeground(riskColor(theAvgRisk));
     }
 
 

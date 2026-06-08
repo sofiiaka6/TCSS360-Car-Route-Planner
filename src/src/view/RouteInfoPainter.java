@@ -61,7 +61,7 @@ public class RouteInfoPainter implements Painter<JXMapViewer>{
         int boxX = (int) pixelPoint.getX() + 15;
         int boxY = (int) pixelPoint.getY() - 45;
 
-        int boxWidth = 100;
+        int boxWidth = 125;
         int boxHeight = 50;
 
         graphicsCopy.setColor(new Color(35, 35, 40));

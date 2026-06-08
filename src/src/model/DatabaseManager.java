@@ -1,8 +1,5 @@
 package model;
 
-import controller.CarPlannerController;
-
-import java.beans.PropertyChangeListener;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -32,7 +29,6 @@ public class DatabaseManager extends AbstractModel {
      *
      * @throws SQLException if a database access error occurs
      */
-    //constructor
     public DatabaseManager() throws SQLException {
         try {
             //loads JDBC driver into memory
@@ -59,7 +55,6 @@ public class DatabaseManager extends AbstractModel {
      * @param theURL the JDBC URL of the test database (e.g. {@code "jdbc:sqlite::memory:"})
      * @throws SQLException if the JDBC driver is not found or a database access error occurs
      */
-    //for testing, can't add records to app database
     public DatabaseManager(final String theURL) throws SQLException {
         try {
             Class.forName("org.sqlite.JDBC");
@@ -78,7 +73,6 @@ public class DatabaseManager extends AbstractModel {
      *
      * @return the current {@link Connection} to the SQLite database
      */
-    //getter for running queries
     public Connection getConnection() {
         return myConnection;
     }
@@ -108,10 +102,8 @@ public class DatabaseManager extends AbstractModel {
      *
      * @param theRoute the {@link RouteRecord} to insert into the {@code routes} table
      */
-    //saveRoute(record: RouteRecord): void
     public void saveRoute(final RouteRecord theRoute) {
 
-        //? are placeholders
         //SQL statement
         var sql = "INSERT INTO routes (ID, Start, End, Distance, Duration, Hazards) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
@@ -134,36 +126,6 @@ public class DatabaseManager extends AbstractModel {
             System.out.println(e.getMessage());
         }
     }
-
-    //+ loadAllRoutes(): List
-//    public void loadAllRoutes() {
-//        //SELECT * FROM routes;
-//        var sql = "SELECT * FROM routes;";
-//
-//        try (var statement = myConnection.createStatement();
-//             //result set
-//             var rs = statement.executeQuery(sql)) {
-//
-//            //goes through each line in the table
-//            while (rs.next()) {
-//                //formatting
-//                System.out.printf("%-5s%-20s%-20s%-12s%-12s%-30s%n",
-//                        //get value from ID column, etc.
-//                        rs.getInt("ID"),
-//                        rs.getString("Start"),
-//                        rs.getString("End"),
-//                        rs.getDouble("Distance"),
-//                        rs.getString("Duration"),
-//                        rs.getString("Hazards")
-//                );
-//            }
-//
-//        } catch (SQLException e) {
-//            System.out.println(e.getMessage());
-//        }
-//
-//        //myChanges.firePropertyChange("loadRoute", , );
-//    }
 
     /**
      * Retrieves all route records stored in the database.
@@ -220,8 +182,6 @@ public class DatabaseManager extends AbstractModel {
      *
      * @return the next integer ID to use when inserting a new route record
      */
-    //sets correct ID to route
-    //starts at one and increments
     public int getNextId() {
 
         //selects max id from database and sets the next route to id + 1
