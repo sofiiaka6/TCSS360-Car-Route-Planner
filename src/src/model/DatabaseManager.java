@@ -176,6 +176,22 @@ public class DatabaseManager extends AbstractModel {
     }
 
     /**
+     * Deletes the route record with the given ID from the {@code routes} table.
+     * Does nothing if no record with that ID exists.
+     *
+     * @param theId the unique ID of the route record to delete
+     */
+    public void deleteRoute(final int theId) {
+        var sql = "DELETE FROM routes WHERE ID = ?";
+        try (var statement = myConnection.prepareStatement(sql)) {
+            statement.setInt(1, theId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    /**
      * Returns the next available route ID by querying the current maximum ID in the
      * {@code routes} table and incrementing it by one. Returns {@code 1} if the table
      * is empty or a database error occurs.
