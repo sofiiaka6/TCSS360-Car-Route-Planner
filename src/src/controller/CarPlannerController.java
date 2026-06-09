@@ -58,6 +58,7 @@ public class CarPlannerController implements PropertyChangeListener {
         myEnvironmentSimulator.addPropertyChangeListener(this);
         myRoutePlanner.addPropertyChangeListener(this);
         myDatabaseManager.addPropertyChangeListener(this);
+        myPlannerDashboard.addDeleteRouteListener(e -> deleteRoute());
 
         // Wire simulation panel buttons
         SimulationPanel simPanel = myPlannerDashboard.getSimulationPanel();
@@ -481,20 +482,206 @@ public class CarPlannerController implements PropertyChangeListener {
      * or an informational dialog while the save is in progress.
      */
     private void saveRoute() {
+
         if (!myRoutePlanner.routeSelected()) {
             JOptionPane.showMessageDialog(myPlannerDashboard,
                     "No route to save. Please select a start and end point.",
                     "Save Route", JOptionPane.WARNING_MESSAGE);
             return;
         }
+
+        if (myDatabaseManager == null) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "Database unavailable.",
+                    "Save Route", JOptionPane.ERROR_MESSAGE);
+        }
+
+        SafetyChecker sc = myRoutePlanner.getSafetyChecker();
+        List<Road> roads = sc.getPlannedRoads();
+
+        double totalDistance = 0;
+        double totalTime = 0;
+
+        for (Road road : roads) {
+            totalDistance += road.getDistanceInMiles();
+            totalTime += road.getTravelTimeHours();
+        }
+
+        int id = myDatabaseManager.getNextId();
+
+        //prints latitude/longitude as the start and end instead of OSM labels (random numbers essentially)
+        String start = String.format("%.5f, %.5f",
+                myRoutePlanner.getMyStartPoint().getLatitude(),
+                myRoutePlanner.getMyStartPoint().getLongitude());
+
+        String end = String.format("%.5f, %.5f",
+                myRoutePlanner.getMyEndPoint().getLatitude(),
+                myRoutePlanner.getMyEndPoint().getLongitude());
+
+        RouteRecord record = new RouteRecord(
+                id,
+                start,
+                end,
+                totalDistance,
+                totalTime,
+                sc.getHazards()
+        );
+
+        myDatabaseManager.saveRoute(record);
+
         JOptionPane.showMessageDialog(myPlannerDashboard,
-                "Saving Route…", "Save Route", JOptionPane.INFORMATION_MESSAGE);
+                "Route saved.", "Save Route", JOptionPane.INFORMATION_MESSAGE);
     }
 
     /** Loads a previously saved route and displays an informational dialog during loading. */
     private void loadRoute() {
+
+        if (myDatabaseManager == null) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "Database unavailable.", "Load Route", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        List<RouteRecord> routes = myDatabaseManager.loadAllRoutes();
+
+        if (routes.isEmpty()) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "No saved routes found.", "Load Route",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        //dropdown format
+        String[] options = new String[routes.size()];
+        for (int i = 0; i < routes.size(); i++) {
+            RouteRecord r = routes.get(i);
+            options[i] = String.format("ID: %d  |  %s → %s  (%.2f mi)",
+                    r.getMyID(),
+                    r.getMyStartLabel(),
+                    r.getMyEndLabel(),
+                    r.getMyDistance());
+        }
+
+        String selected = (String) JOptionPane.showInputDialog(
+                myPlannerDashboard,
+                "Select a saved route:",
+                "Load Route",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                options,
+                options[0]);
+
+        if (selected == null) return;
+
+        int index = java.util.Arrays.asList(options).indexOf(selected);
+        RouteRecord record = routes.get(index);
+
+        int totalMinutes = (int) Math.round(record.getMyDuration() * 60);
+        int hours = totalMinutes / 60;
+        int minutes = totalMinutes % 60;
+
+        String time;
+
+        //format
+        if (hours > 0) {
+            time = String.format("%d hr %d min", hours, minutes);
+        } else {
+            time = String.format("%d min", minutes);
+        }
+
+        myPlannerDashboard.updateSafetyLog(
+                String.format("Loaded route: %s → %s%nDistance: %.2f mi%nTime: %s%nHazards: %s",
+                        record.getMyStartLabel(),
+                        record.getMyEndLabel(),
+                        record.getMyDistance(),
+                        time,
+                        record.getMyHazards().isEmpty() ? "None" :
+                                String.join(", ", record.getMyHazards())));
+
+        myPlannerDashboard.updateSafetyReport(record.getMyHazards());
+        // Parse saved lat/lon strings back into GeoPositions
+        try {
+            String[] startParts = record.getMyStartLabel().split(",");
+            String[] endParts = record.getMyEndLabel().split(",");
+
+            double startLat = Double.parseDouble(startParts[0].trim());
+            double startLon = Double.parseDouble(startParts[1].trim());
+            double endLat = Double.parseDouble(endParts[0].trim());
+            double endLon = Double.parseDouble(endParts[1].trim());
+
+            GeoPosition startPos = new GeoPosition(startLat, startLon);
+            GeoPosition endPos = new GeoPosition(endLat, endLon);
+
+            // Feed points back into the planner and recalculate
+            myRoutePlanner.clearPoints();
+            myRoutePlanner.addPoint(startPos);
+            myRoutePlanner.addPoint(endPos);
+
+            myPlannerDashboard.setWaypoints(startPos, endPos);
+            myRoutePlanner.calculateRoute();
+
+        } catch (Exception e) {
+            System.out.println("Could not reparse coordinates: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Displays a dropdown of all saved routes and deletes the one selected by the user.
+     * Prompts for confirmation before permanently removing the route from the database.
+     * Shows an informational dialog if no saved routes exist or the database is unavailable.
+     */
+    private void deleteRoute() {
+        if (myDatabaseManager == null) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "Database unavailable.", "Delete Route", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        List<RouteRecord> routes = myDatabaseManager.loadAllRoutes();
+
+        if (routes.isEmpty()) {
+            JOptionPane.showMessageDialog(myPlannerDashboard,
+                    "No saved routes to delete.", "Delete Route",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        String[] options = new String[routes.size()];
+        for (int i = 0; i < routes.size(); i++) {
+            RouteRecord r = routes.get(i);
+            options[i] = String.format("ID: %d  |  %s → %s  (%.2f mi)",
+                    r.getMyID(),
+                    r.getMyStartLabel(),
+                    r.getMyEndLabel(),
+                    r.getMyDistance());
+        }
+
+        String selected = (String) JOptionPane.showInputDialog(
+                myPlannerDashboard,
+                "Select a route to delete:",
+                "Delete Route",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                options,
+                options[0]);
+
+        if (selected == null) return;
+
+        int index = java.util.Arrays.asList(options).indexOf(selected);
+        RouteRecord record = routes.get(index);
+
+        int confirm = JOptionPane.showConfirmDialog(myPlannerDashboard,
+                "Are you sure you want to delete this route?\n" + selected,
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        myDatabaseManager.deleteRoute(record.getMyID());
+
         JOptionPane.showMessageDialog(myPlannerDashboard,
-                "Loading Route…", "Load Route", JOptionPane.INFORMATION_MESSAGE);
+                "Route deleted.", "Delete Route", JOptionPane.INFORMATION_MESSAGE);
     }
 
     /** Displays the About dialog with a brief description of the application. */

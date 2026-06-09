@@ -263,6 +263,15 @@ public class PlannerDashboard extends JFrame {
     }
 
     /**
+     * Registers a listener for the Delete Route menu item.
+     *
+     * @param theListener the listener to notify when Delete Route is selected
+     */
+    public void addDeleteRouteListener(final ActionListener theListener) {
+        myMenuBar.getDeleteRoute().addActionListener(theListener);
+    }
+
+    /**
      * Registers a listener for the Exit menu item.
      *
      * @param theListener the listener to notify when Exit is selected

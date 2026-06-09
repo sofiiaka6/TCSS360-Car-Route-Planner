@@ -32,6 +32,9 @@ public class MenuBar extends JMenuBar {
     /** Menu item displaying application instructions. */
     private JMenuItem myInstructions;
 
+    /** Menu item used to delete a previously saved route. */
+    private JMenuItem myDeleteRoute;
+
     /**
      * Constructs the application menu bar and initializes all menus
      * and menu items.
@@ -43,6 +46,9 @@ public class MenuBar extends JMenuBar {
 
         mySaveRoute = new JMenuItem("Save Route");
         myLoadRoute = new JMenuItem("Load Route");
+        // in constructor:
+        myDeleteRoute = new JMenuItem("Delete Route");
+
 
         myAbout = new JMenuItem("About");
         myExit = new JMenuItem("Exit");
@@ -50,6 +56,7 @@ public class MenuBar extends JMenuBar {
 
         myFile.add(mySaveRoute);
         myFile.add(myLoadRoute);
+        myFile.add(myDeleteRoute);
         myHelp.add(myAbout);
         myHelp.add(myInstructions);
         myHelp.add(myExit);
@@ -69,6 +76,13 @@ public class MenuBar extends JMenuBar {
     public JMenuItem getSaveRoute() {
         return mySaveRoute;
     }
+
+    /**
+     * Returns the Delete Route menu item.
+     *
+     * @return the Delete Route menu item
+     */
+    public JMenuItem getDeleteRoute() { return myDeleteRoute; }
 
     /**
      * Returns the About menu item.
